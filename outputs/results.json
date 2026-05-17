@@ -1,0 +1,368 @@
+{
+  "top5_sub_category_by_revenue": [
+    {
+      "sub_category": "Headphones",
+      "revenue": 17246588.77,
+      "orders": 67,
+      "units": 396,
+      "profit": 3931020.8,
+      "avg_rating": 3.7984126984126987
+    },
+    {
+      "sub_category": "Smartphones",
+      "revenue": 14084462.57,
+      "orders": 63,
+      "units": 463,
+      "profit": 2963796.08,
+      "avg_rating": 3.861904761904762
+    },
+    {
+      "sub_category": "Tablets",
+      "revenue": 13016596.88,
+      "orders": 56,
+      "units": 471,
+      "profit": 2993273.83,
+      "avg_rating": 3.789285714285714
+    },
+    {
+      "sub_category": "Laptops",
+      "revenue": 10985216.01,
+      "orders": 52,
+      "units": 452,
+      "profit": 2584813.45,
+      "avg_rating": 3.906122448979592
+    },
+    {
+      "sub_category": "Cameras",
+      "revenue": 10844158.09,
+      "orders": 48,
+      "units": 363,
+      "profit": 2466947.69,
+      "avg_rating": 3.5782608695652174
+    }
+  ],
+  "top5_revenue_share_pct": 62.3,
+  "full_sub_category_ranking": [
+    {
+      "sub_category": "Headphones",
+      "net_sales": 17246588.77
+    },
+    {
+      "sub_category": "Smartphones",
+      "net_sales": 14084462.57
+    },
+    {
+      "sub_category": "Tablets",
+      "net_sales": 13016596.88
+    },
+    {
+      "sub_category": "Laptops",
+      "net_sales": 10985216.01
+    },
+    {
+      "sub_category": "Cameras",
+      "net_sales": 10844158.09
+    },
+    {
+      "sub_category": "Cookware",
+      "net_sales": 3901795.77
+    },
+    {
+      "sub_category": "Furniture",
+      "net_sales": 3405352.31
+    },
+    {
+      "sub_category": "Decor",
+      "net_sales": 2733437.71
+    },
+    {
+      "sub_category": "Bedding",
+      "net_sales": 2668630.65
+    },
+    {
+      "sub_category": "Appliances",
+      "net_sales": 2591745.95
+    },
+    {
+      "sub_category": "Tyres",
+      "net_sales": 2445820.52
+    },
+    {
+      "sub_category": "Motorcycle",
+      "net_sales": 2234816.31
+    },
+    {
+      "sub_category": "Outdoor",
+      "net_sales": 2014358.65
+    },
+    {
+      "sub_category": "Tools",
+      "net_sales": 2011829.42
+    },
+    {
+      "sub_category": "Water Sports",
+      "net_sales": 1754930.39
+    },
+    {
+      "sub_category": "Car Accessories",
+      "net_sales": 1653025.22
+    },
+    {
+      "sub_category": "Oils",
+      "net_sales": 1624628.1600000001
+    },
+    {
+      "sub_category": "Team Sports",
+      "net_sales": 1495403.0
+    },
+    {
+      "sub_category": "Cycling",
+      "net_sales": 1477088.15
+    },
+    {
+      "sub_category": "Fitness",
+      "net_sales": 1349605.86
+    }
+  ],
+  "kpis": {
+    "total_revenue": 106196198.42,
+    "total_orders": 1941,
+    "unique_customers": 740,
+    "avg_order_value": 54712.10634724369,
+    "total_net_profit": 29585606.22,
+    "avg_profit_margin": 37.6114374034003,
+    "date_min": "2022-01-02",
+    "date_max": "2024-12-31",
+    "rows": 1941,
+    "n_sub_categories": 35
+  },
+  "category_breakdown": [
+    {
+      "category": "Electronics",
+      "net_sales": 66177022.32
+    },
+    {
+      "category": "Home & Kitchen",
+      "net_sales": 15300962.39
+    },
+    {
+      "category": "Automotive",
+      "net_sales": 9970119.63
+    },
+    {
+      "category": "Sports",
+      "net_sales": 8091386.05
+    },
+    {
+      "category": "Clothing",
+      "net_sales": 3260091.53
+    },
+    {
+      "category": "Beauty",
+      "net_sales": 2716204.11
+    },
+    {
+      "category": "Books",
+      "net_sales": 680412.39
+    }
+  ],
+  "monthly_trend": [
+    {
+      "ym": "2022-01",
+      "net_sales": 2755641.19
+    },
+    {
+      "ym": "2022-02",
+      "net_sales": 1814981.4
+    },
+    {
+      "ym": "2022-03",
+      "net_sales": 2447671.23
+    },
+    {
+      "ym": "2022-04",
+      "net_sales": 3309786.34
+    },
+    {
+      "ym": "2022-05",
+      "net_sales": 3138795.64
+    },
+    {
+      "ym": "2022-06",
+      "net_sales": 4467334.1
+    },
+    {
+      "ym": "2022-07",
+      "net_sales": 3359532.9899999998
+    },
+    {
+      "ym": "2022-08",
+      "net_sales": 4057154.52
+    },
+    {
+      "ym": "2022-09",
+      "net_sales": 3362648.54
+    },
+    {
+      "ym": "2022-10",
+      "net_sales": 4510797.15
+    },
+    {
+      "ym": "2022-11",
+      "net_sales": 2962543.25
+    },
+    {
+      "ym": "2022-12",
+      "net_sales": 3225998.12
+    },
+    {
+      "ym": "2023-01",
+      "net_sales": 2478164.25
+    },
+    {
+      "ym": "2023-02",
+      "net_sales": 2377155.3600000003
+    },
+    {
+      "ym": "2023-03",
+      "net_sales": 1672227.63
+    },
+    {
+      "ym": "2023-04",
+      "net_sales": 3275239.1
+    },
+    {
+      "ym": "2023-05",
+      "net_sales": 2864114.54
+    },
+    {
+      "ym": "2023-06",
+      "net_sales": 1973189.07
+    },
+    {
+      "ym": "2023-07",
+      "net_sales": 1800440.74
+    },
+    {
+      "ym": "2023-08",
+      "net_sales": 2104943.41
+    },
+    {
+      "ym": "2023-09",
+      "net_sales": 4976775.77
+    },
+    {
+      "ym": "2023-10",
+      "net_sales": 3241580.11
+    },
+    {
+      "ym": "2023-11",
+      "net_sales": 3976322.6799999997
+    },
+    {
+      "ym": "2023-12",
+      "net_sales": 3115247.34
+    },
+    {
+      "ym": "2024-01",
+      "net_sales": 3398429.51
+    },
+    {
+      "ym": "2024-02",
+      "net_sales": 3829098.59
+    },
+    {
+      "ym": "2024-03",
+      "net_sales": 3368355.09
+    },
+    {
+      "ym": "2024-04",
+      "net_sales": 3450099.62
+    },
+    {
+      "ym": "2024-05",
+      "net_sales": 2784578.66
+    },
+    {
+      "ym": "2024-06",
+      "net_sales": 2212915.04
+    },
+    {
+      "ym": "2024-07",
+      "net_sales": 2436856.89
+    },
+    {
+      "ym": "2024-08",
+      "net_sales": 958202.33
+    },
+    {
+      "ym": "2024-09",
+      "net_sales": 2820680.47
+    },
+    {
+      "ym": "2024-10",
+      "net_sales": 2691654.2399999998
+    },
+    {
+      "ym": "2024-11",
+      "net_sales": 2174179.31
+    },
+    {
+      "ym": "2024-12",
+      "net_sales": 2802864.2
+    }
+  ],
+  "region_breakdown": [
+    {
+      "region": "Central",
+      "revenue": 24390200.58,
+      "orders": 422
+    },
+    {
+      "region": "South",
+      "revenue": 22511819.9,
+      "orders": 389
+    },
+    {
+      "region": "North",
+      "revenue": 21878773.86,
+      "orders": 371
+    },
+    {
+      "region": "East",
+      "revenue": 19013991.25,
+      "orders": 384
+    },
+    {
+      "region": "West",
+      "revenue": 18401412.83,
+      "orders": 375
+    }
+  ],
+  "channel_breakdown": [
+    {
+      "channel": "Online",
+      "net_sales": 23756132.49
+    },
+    {
+      "channel": "Wholesale",
+      "net_sales": 21946727.8
+    },
+    {
+      "channel": "Direct Sales",
+      "net_sales": 21861885.79
+    },
+    {
+      "channel": "Marketplace",
+      "net_sales": 20357760.12
+    },
+    {
+      "channel": "Retail Store",
+      "net_sales": 18273692.22
+    }
+  ],
+  "definitions": {
+    "product": "Sub_Category \u2014 most granular product-level field (no Product_Name in source)",
+    "revenue": "Net_Sales \u2014 Gross_Sales minus Discount_Amount, before COGS"
+  }
+}

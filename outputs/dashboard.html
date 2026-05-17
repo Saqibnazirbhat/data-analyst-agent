@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail Sales Performance · Snapshot View</title>
+<style>
+  /* ============================================================
+     DESIGN TOKENS — light BI palette
+     ============================================================ */
+  :root {
+    --bg:           #f3f6fb;
+    --surface:      #ffffff;
+    --surface-alt:  #f7f9fc;
+    --border:       #dfe4ec;
+    --border-light: #ecf0f5;
+    --shadow-card:  0 1px 2px rgba(28, 40, 60, 0.04), 0 2px 8px -3px rgba(28, 40, 60, 0.06);
+
+    --text:         #243044;
+    --text-mid:     #4a5468;
+    --text-mute:    #8893a6;
+    --text-soft:    #b0b8c5;
+
+    --primary:      #4f70b6;
+    --primary-deep: #355496;
+    --primary-soft: #c4d2ed;
+    --primary-faint:#e3ebf7;
+    --primary-bg:   #4f70b6;
+
+    --good:         #7ea84a;
+    --good-soft:    #cbe09a;
+    --bad:          #d9605b;
+    --bad-soft:     #f0bdbb;
+    --warn:         #e3a953;
+
+    --donut-fill:   #b9c8e3;
+    --donut-track:  #ecf0f5;
+
+    --font-display: "Georgia", "Iowan Old Style", "Times New Roman", serif;
+    --font-sans:    "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono:    "SF Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+
+    --radius:       6px;
+    --radius-lg:    8px;
+  }
+
+  /* ============================================================
+     RESET
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  ::selection { background: var(--primary-soft); }
+
+  /* ============================================================
+     APP SHELL
+     ============================================================ */
+  .app {
+    display: grid;
+    grid-template-columns: 184px 1fr;
+    min-height: 100vh;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+
+  /* ============================================================
+     SIDEBAR
+     ============================================================ */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 22px 14px 22px;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .logo-block {
+    display: flex; justify-content: center;
+    padding: 6px 0 22px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .logo-mark {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #6b8ad0 0%, #4d6ab0 100%);
+    border-radius: 10px;
+    display: grid; place-items: center;
+    color: #fff;
+    box-shadow: 0 4px 12px -4px rgba(91, 123, 185, 0.35);
+    position: relative;
+  }
+  .logo-mark svg { width: 32px; height: 32px; opacity: 0.95; }
+  .nav-label {
+    font-size: 10px; color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    padding: 22px 12px 12px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 8px;
+  }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    background: transparent; border: 0;
+    text-align: center; padding: 10px 14px;
+    color: var(--text-mid); font-size: 13px;
+    font-weight: 500; border-radius: 6px;
+    transition: all 120ms ease;
+    white-space: nowrap;
+  }
+  .nav-item:hover { background: var(--surface-alt); color: var(--text); }
+  .nav-item.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px -2px rgba(91, 123, 185, 0.4);
+  }
+  .sidebar-foot {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-light);
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-mute); font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .sidebar-foot::before {
+    content: ""; display: inline-block;
+    width: 14px; height: 14px;
+    background: linear-gradient(135deg, #c5d962 0%, #7ea84a 50%, #5b7bb9 100%);
+    border-radius: 3px;
+  }
+
+  /* ============================================================
+     MAIN
+     ============================================================ */
+  .main { padding: 22px 28px 32px; min-width: 0; }
+
+  /* HEADER */
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    margin-bottom: 14px;
+  }
+  .title-wrap h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 28px;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+  .title-wrap h1 .big-r {
+    font-size: 40px;
+    font-family: var(--font-display);
+    color: var(--text);
+    margin-right: -2px;
+    vertical-align: -2px;
+  }
+  .title-wrap h1 .pipe {
+    color: var(--text-soft);
+    font-weight: 300;
+    margin: 0 10px;
+    vertical-align: 1px;
+  }
+  .title-wrap h1 .sub {
+    color: var(--text-mid);
+    font-weight: 400;
+    font-style: normal;
+  }
+  .action-row {
+    display: flex; gap: 4px;
+    margin-top: 8px;
+    padding-left: 4px;
+  }
+  .icon-btn {
+    background: transparent; border: 0;
+    color: var(--text-mute);
+    width: 28px; height: 28px;
+    border-radius: 4px;
+    display: grid; place-items: center;
+    transition: all 100ms ease;
+  }
+  .icon-btn:hover { color: var(--text); background: var(--surface-alt); }
+  .icon-btn svg { width: 14px; height: 14px; }
+
+  /* Year tabs */
+  .year-tabs {
+    display: flex; gap: 6px;
+    align-self: start;
+  }
+  .year-tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-mid);
+    padding: 8px 22px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 120ms ease;
+    box-shadow: var(--shadow-card);
+  }
+  .year-tab:hover { color: var(--text); border-color: var(--text-soft); }
+  .year-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px -2px rgba(91, 123, 185, 0.4);
+  }
+
+  /* ============================================================
+     CONTENT GRID
+     ============================================================ */
+  .content {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 18px;
+  }
+
+  /* Card primitive */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
+  .card h3 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 2px;
+  }
+  .card .question {
+    font-size: 12px;
+    color: var(--text-mid);
+    margin: 0 0 14px;
+  }
+
+  /* ============================================================
+     KPI CARDS ROW
+     ============================================================ */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px 18px;
+    box-shadow: var(--shadow-card);
+    display: flex; flex-direction: column;
+    min-height: 240px;
+  }
+  .kpi-name {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-mid);
+    font-weight: 500;
+    margin: 0 0 8px;
+  }
+  .kpi-value {
+    text-align: center;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+    letter-spacing: -0.4px;
+    margin: 0 0 4px;
+  }
+  .kpi-compare {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-mid);
+    margin: 0 0 12px;
+    line-height: 1.3;
+  }
+  .kpi-compare .py-label { color: var(--text-mute); font-size: 10.5px; letter-spacing: 0.02em; }
+  .kpi-compare .py-val { color: var(--text-mid); font-weight: 500; }
+  .kpi-compare .sep { color: var(--text-soft); margin: 0 6px; }
+  .kpi-compare .delta { font-weight: 600; }
+  .kpi-compare .delta.up { color: var(--good); }
+  .kpi-compare .delta.down { color: var(--bad); }
+  .kpi-compare .delta .arrow { display: inline-block; font-size: 9px; margin-right: 2px; }
+
+  .kpi-mini {
+    flex: 1;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 0;
+  }
+  .kpi-mini svg { display: block; width: 100%; height: 82px; }
+  .kpi-bubble-row {
+    display: flex; align-items: flex-end; justify-content: space-around;
+    gap: 4px;
+    height: 28px;
+    padding: 0 4px;
+  }
+  .kpi-bubble {
+    border-radius: 50%;
+    background: var(--primary-soft);
+    flex-shrink: 0;
+    transition: background 150ms ease;
+  }
+  .kpi-bubble:hover { background: var(--primary); }
+  .kpi-by-label {
+    font-size: 11px;
+    color: var(--text-mid);
+    text-align: center;
+  }
+  .kpi-by-label strong { color: var(--text); font-weight: 600; }
+
+  /* Special: Return Orders donut */
+  .donut-wrap {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding-top: 6px;
+  }
+  .donut { width: 130px; height: 130px; position: relative; }
+  .donut .donut-text {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none;
+    gap: 1px;
+  }
+  .donut .donut-label { font-size: 10.5px; color: var(--text-mid); line-height: 1; }
+  .donut .donut-val { font-size: 21px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .donut-legend {
+    display: flex; gap: 14px; margin-top: 4px;
+    font-size: 10.5px; color: var(--text-mid);
+  }
+  .donut-legend span { display: flex; align-items: center; gap: 5px; }
+  .donut-legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+  .donut-legend .lg-dot.alt { background: var(--primary-soft); }
+
+  /* ============================================================
+     TIME CHART CARD (lower-left big area)
+     ============================================================ */
+  .time-card { padding: 16px 18px 14px; }
+  .metric-tabs {
+    display: flex; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .metric-tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-mid);
+    padding: 7px 22px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 120ms ease;
+  }
+  .metric-tab:hover { color: var(--text); border-color: var(--text-soft); }
+  .metric-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px -2px rgba(91, 123, 185, 0.35);
+  }
+  .time-chart-wrap { padding-top: 6px; }
+  .time-chart { width: 100%; height: 340px; display: block; }
+
+  /* ============================================================
+     RIGHT RAIL PANELS
+     ============================================================ */
+  .right-rail {
+    display: flex; flex-direction: column;
+    gap: 14px;
+  }
+  .right-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .right-panel h3 .pipe {
+    color: var(--text-soft);
+    font-weight: 300;
+    font-family: var(--font-display);
+    margin: 0 5px;
+  }
+  .right-panel h3 .accent { color: var(--text); font-weight: 600; }
+  .right-panel svg { display: block; width: 100%; height: 200px; }
+
+  /* ============================================================
+     SVG primitives
+     ============================================================ */
+  .axis-line { stroke: var(--text-soft); stroke-width: 1; }
+  .grid-line { stroke: var(--border-light); stroke-width: 1; stroke-dasharray: 2,3; }
+  .tick-label { font-family: var(--font-sans); font-size: 11px; fill: var(--text-mute); }
+  .axis-label { font-family: var(--font-sans); font-size: 11px; fill: var(--text-mid); font-weight: 500; }
+  .value-label { font-family: var(--font-sans); font-size: 11px; fill: var(--text); font-weight: 600; }
+  .mini-bar { fill: var(--primary); transition: fill 120ms ease; }
+  .mini-bar:hover { fill: var(--primary-deep); }
+  .area-line { fill: none; stroke: var(--primary); stroke-width: 1.2;
+               stroke-linejoin: round; stroke-linecap: round; }
+  .area-fill { fill: var(--primary); fill-opacity: 0.16; }
+  .ref-line { stroke: var(--text-mute); stroke-width: 1; stroke-dasharray: 4,4; opacity: 0.6; }
+  .lolli-stem { stroke: var(--primary); stroke-width: 1.4; }
+  .lolli-dot { fill: var(--primary); }
+  .wf-bar { fill: var(--primary); }
+  .wf-bar.total { fill: var(--primary-deep); }
+  .wf-connector { stroke: var(--text-soft); stroke-width: 1; stroke-dasharray: 2,3; }
+  .div-bar-main { fill: var(--primary); }
+  .div-bar-pos { fill: #c5d962; }
+  .div-bar-neg { fill: var(--bad); }
+
+  /* ============================================================
+     TOOLTIP
+     ============================================================ */
+  #tooltip {
+    position: fixed; pointer-events: none;
+    background: var(--text);
+    color: #fff;
+    border-radius: 4px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    box-shadow: 0 8px 20px -4px rgba(0,0,0,0.18);
+    z-index: 100; opacity: 0;
+    transition: opacity 100ms ease;
+    max-width: 220px;
+  }
+  #tooltip.show { opacity: 1; }
+  #tooltip .tt-label {
+    color: rgba(255,255,255,0.65); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 3px;
+  }
+  #tooltip .tt-row {
+    display: flex; justify-content: space-between; gap: 14px;
+  }
+  #tooltip .tt-row span:last-child { font-weight: 600; }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 1280px) {
+    .content { grid-template-columns: 1fr; }
+    .right-rail {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+  }
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto;
+               flex-direction: row; gap: 12px; padding: 12px; }
+    .sidebar .logo-block { border: 0; padding: 0; }
+    .sidebar .nav-label { display: none; }
+    .sidebar .nav { flex-direction: row; }
+    .sidebar-foot { display: none; }
+    .topbar { grid-template-columns: 1fr; gap: 12px; }
+    .year-tabs { flex-wrap: wrap; }
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .right-rail { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .kpi-row { grid-template-columns: 1fr; }
+    .title-wrap h1 { font-size: 22px; }
+    .title-wrap h1 .big-r { font-size: 30px; }
+  }
+
+  /* PRINT */
+  @media print {
+    body { background: #fff; }
+    .sidebar { display: none; }
+    .app { grid-template-columns: 1fr; }
+    .card, .right-panel, .kpi-card { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="sidebar">
+    <div class="logo-block">
+      <div class="logo-mark" aria-label="Brand">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 4 L28 11 L28 21 L16 28 L4 21 L4 11 Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" fill="rgba(255,255,255,0.08)"/>
+          <path d="M16 4 L16 16 L28 11 M16 16 L4 11 M16 16 L16 28" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="nav-label">Navigate</div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="home">Home</button>
+      <button class="nav-item" data-view="delivery">Delivery &amp; Return</button>
+      <button class="nav-item" data-view="product">Product</button>
+    </nav>
+    <div class="sidebar-foot">
+      <span>Data Analyst Agent</span>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MAIN
+       ============================================================ -->
+  <main class="main">
+
+    <div class="topbar">
+      <div class="title-wrap">
+        <h1>
+          <span class="big-r">R</span><span>etail Sales Performance</span>
+          <span class="pipe">|</span><span class="sub">Snapshot View</span>
+        </h1>
+        <div class="action-row">
+          <button class="icon-btn" title="Pin"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2v6m0 0 4 2H4l4-2zm0 8v4" stroke-linecap="round"/></svg></button>
+          <button class="icon-btn" title="Copy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M3 11V3a1 1 0 0 1 1-1h7" stroke-linecap="round"/></svg></button>
+          <button class="icon-btn" title="Filter"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3h12M4 7h8m-6 4h4" stroke-linecap="round"/></svg></button>
+          <button class="icon-btn" title="Full screen" id="print-btn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6V3h3M13 6V3h-3M3 10v3h3M13 10v3h-3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="icon-btn" title="More"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="4" cy="8" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="12" cy="8" r="1"/></svg></button>
+        </div>
+      </div>
+      <div class="year-tabs" id="year-tabs"></div>
+    </div>
+
+    <div class="content">
+      <div class="content-left">
+
+        <!-- KPI ROW -->
+        <div class="kpi-row" id="kpi-row"></div>
+
+        <!-- TIME CHART -->
+        <div class="card time-card">
+          <div class="metric-tabs" id="metric-tabs">
+            <button class="metric-tab active" data-metric="sales">Sales</button>
+            <button class="metric-tab" data-metric="profit">Profit</button>
+            <button class="metric-tab" data-metric="orders">Order</button>
+            <button class="metric-tab" data-metric="returns">Return Order</button>
+          </div>
+          <div class="time-chart-wrap">
+            <svg class="time-chart" id="time-chart"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT RAIL -->
+      <aside class="right-rail">
+        <div class="right-panel">
+          <h3><span class="accent">Sales</span><span class="pipe">|</span><span class="accent">Segment</span></h3>
+          <p class="question">Which customer segment generates the most revenue?</p>
+          <svg id="segment-chart"></svg>
+        </div>
+        <div class="right-panel">
+          <h3><span class="accent">Sales</span><span class="pipe">|</span><span class="accent">Category</span></h3>
+          <p class="question">Which product category generates the most revenue?</p>
+          <svg id="category-chart"></svg>
+        </div>
+        <div class="right-panel">
+          <h3><span class="accent">Sales</span><span class="pipe">|</span><span class="accent">Region</span></h3>
+          <p class="question">Which region are we performing best in?</p>
+          <svg id="region-chart"></svg>
+        </div>
+      </aside>
+    </div>
+
+  </main>
+</div>
+
+<div id="tooltip" role="tooltip" aria-hidden="true"></div>
+
+<script id="dataset" type="application/json">{"meta":{"source_file":"data/RetailSales_Dataset_Analyst.xlsx","source_sheet":"Raw_Data","rows_cleaned":1941,"rows_raw":2000,"duplicates_dropped":59,"generated_at":"2026-05-17T10:54:58","date_range":["2022-01-02","2024-12-31"],"years":[2022,2023,2024],"weekday_names":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"month_names":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]},"years":{"2022":{"kpi":{"sales":39412884.47,"profit":10745243.85,"orders":655,"returns":46},"weekday":{"sales":[5723927.649999999,4724135.62,6826730.73,6629823.06,5777326.569999999,4445844.2799999975,5285096.5600000005],"profit":[1558107.8699999999,1487892.42,1933248.8499999999,1778369.9800000002,1491159.98,1146174.83,1350289.9200000002],"orders":[93,86,98,95,99,86,98],"returns":[10,6,2,10,9,4,5]},"month":{"sales":[2755641.19,1814981.4000000001,2447671.2300000004,3309786.3400000003,3138795.6399999997,4467334.1,3359532.99,4057154.52,3362648.54,4510797.15,2962543.25,3225998.12],"profit":[824180.2999999999,485741.29,746906.76,949359.49,944131.79,1004270.8999999998,835952.6699999999,1013668.1400000001,968381.61,1215380.79,799150.05,958120.0599999999],"orders":[44,37,53,52,53,69,63,49,49,73,55,58],"returns":[0,1,7,4,0,10,6,4,5,6,3,0]},"segment":[{"customer_segment":"Returning","sales":10143072.78,"profit":2903072.49,"orders":134,"returns":10},{"customer_segment":"New","sales":8281476.3,"profit":2674912.4899999998,"orders":119,"returns":10},{"customer_segment":"Churned","sales":7528906.58,"profit":1746236.49,"orders":140,"returns":12},{"customer_segment":"At-Risk","sales":7241981.26,"profit":1431485.65,"orders":142,"returns":7},{"customer_segment":"Premium","sales":6217447.55,"profit":1989536.73,"orders":120,"returns":7}],"category":[{"category":"Electronics","sales":25704599.73,"profit":5686305.83,"orders":103,"returns":12},{"category":"Home & Kitchen","sales":5254254.96,"profit":1840393.07,"orders":92,"returns":6},{"category":"Automotive","sales":3183658.69,"profit":894560.5,"orders":94,"returns":4},{"category":"Sports","sales":3060354.97,"profit":1219751.52,"orders":102,"returns":3},{"category":"Clothing","sales":1112714.72,"profit":571687.25,"orders":93,"returns":9},{"category":"Beauty","sales":905983.41,"profit":418489.49,"orders":97,"returns":7},{"category":"Books","sales":191317.99,"profit":114056.19,"orders":74,"returns":5}],"region":[{"region":"Central","sales":8517051.01,"profit":2292103.7600000002,"orders":138,"returns":12},{"region":"North","sales":8357638.28,"profit":2135016.38,"orders":122,"returns":3},{"region":"South","sales":7942648.01,"profit":2184111.7,"orders":127,"returns":4},{"region":"West","sales":7784023.42,"profit":2096075.92,"orders":131,"returns":13},{"region":"East","sales":6811523.75,"profit":2037936.09,"orders":137,"returns":14}],"daily":{"dates":["2022-01-02","2022-01-03","2022-01-04","2022-01-06","2022-01-07","2022-01-08","2022-01-10","2022-01-11","2022-01-14","2022-01-17","2022-01-18","2022-01-19","2022-01-20","2022-01-22","2022-01-24","2022-01-25","2022-01-26","2022-01-29","2022-02-01","2022-02-02","2022-02-03","2022-02-04","2022-02-05","2022-02-07","2022-02-08","2022-02-10","2022-02-11","2022-02-14","2022-02-16","2022-02-17","2022-02-18","2022-02-20","2022-02-22","2022-02-23","2022-02-24","2022-02-25","2022-02-27","2022-02-28","2022-03-01","2022-03-02","2022-03-04","2022-03-05","2022-03-06","2022-03-07","2022-03-08","2022-03-09","2022-03-10","2022-03-11","2022-03-12","2022-03-13","2022-03-14","2022-03-16","2022-03-17","2022-03-18","2022-03-19","2022-03-20","2022-03-21","2022-03-22","2022-03-23","2022-03-24","2022-03-26","2022-03-27","2022-03-28","2022-03-29","2022-03-31","2022-04-01","2022-04-02","2022-04-03","2022-04-04","2022-04-05","2022-04-06","2022-04-07","2022-04-08","2022-04-09","2022-04-10","2022-04-11","2022-04-12","2022-04-14","2022-04-15","2022-04-16","2022-04-17","2022-04-18","2022-04-20","2022-04-22","2022-04-24","2022-04-25","2022-04-26","2022-04-28","2022-04-29","2022-05-01","2022-05-02","2022-05-03","2022-05-04","2022-05-05","2022-05-07","2022-05-08","2022-05-09","2022-05-10","2022-05-11","2022-05-13","2022-05-15","2022-05-16","2022-05-18","2022-05-19","2022-05-20","2022-05-21","2022-05-22","2022-05-26","2022-05-29","2022-05-30","2022-05-31","2022-06-01","2022-06-02","2022-06-03","2022-06-04","2022-06-05","2022-06-07","2022-06-08","2022-06-09","2022-06-10","2022-06-11","2022-06-12","2022-06-13","2022-06-14","2022-06-15","2022-06-16","2022-06-17","2022-06-18","2022-06-19","2022-06-21","2022-06-22","2022-06-23","2022-06-24","2022-06-25","2022-06-26","2022-06-27","2022-06-28","2022-06-29","2022-07-01","2022-07-02","2022-07-03","2022-07-04","2022-07-05","2022-07-06","2022-07-07","2022-07-08","2022-07-09","2022-07-10","2022-07-11","2022-07-13","2022-07-14","2022-07-15","2022-07-16","2022-07-17","2022-07-18","2022-07-19","2022-07-20","2022-07-21","2022-07-22","2022-07-23","2022-07-25","2022-07-26","2022-07-27","2022-07-28","2022-07-29","2022-07-30","2022-07-31","2022-08-01","2022-08-02","2022-08-03","2022-08-05","2022-08-06","2022-08-07","2022-08-08","2022-08-09","2022-08-10","2022-08-12","2022-08-13","2022-08-14","2022-08-16","2022-08-18","2022-08-19","2022-08-20","2022-08-21","2022-08-22","2022-08-25","2022-08-26","2022-08-27","2022-08-28","2022-08-29","2022-08-30","2022-08-31","2022-09-01","2022-09-02","2022-09-03","2022-09-04","2022-09-05","2022-09-06","2022-09-07","2022-09-08","2022-09-09","2022-09-10","2022-09-12","2022-09-13","2022-09-14","2022-09-16","2022-09-17","2022-09-18","2022-09-19","2022-09-20","2022-09-21","2022-09-22","2022-09-23","2022-09-25","2022-09-26","2022-09-28","2022-09-29","2022-09-30","2022-10-01","2022-10-02","2022-10-03","2022-10-04","2022-10-05","2022-10-06","2022-10-07","2022-10-08","2022-10-09","2022-10-10","2022-10-11","2022-10-12","2022-10-13","2022-10-14","2022-10-15","2022-10-16","2022-10-17","2022-10-18","2022-10-19","2022-10-20","2022-10-21","2022-10-22","2022-10-23","2022-10-26","2022-10-27","2022-10-29","2022-10-30","2022-10-31","2022-11-01","2022-11-02","2022-11-03","2022-11-04","2022-11-05","2022-11-06","2022-11-07","2022-11-09","2022-11-10","2022-11-11","2022-11-12","2022-11-14","2022-11-15","2022-11-18","2022-11-19","2022-11-20","2022-11-22","2022-11-23","2022-11-24","2022-11-25","2022-11-26","2022-11-28","2022-11-29","2022-11-30","2022-12-02","2022-12-03","2022-12-04","2022-12-05","2022-12-06","2022-12-07","2022-12-08","2022-12-09","2022-12-10","2022-12-11","2022-12-12","2022-12-13","2022-12-14","2022-12-15","2022-12-16","2022-12-17","2022-12-19","2022-12-20","2022-12-21","2022-12-22","2022-12-23","2022-12-24","2022-12-25","2022-12-26","2022-12-27","2022-12-30"],"sales":[35233.13,66809.12,25107.93,278973.51,12371.37,39851.3,29164.73,744001.25,59173.62,786755.61,71375.95,60678.02,44407.78,452.74,247339.38,120432.96,94639.49,38873.3,148042.05,97727.33,52257.92,31589.01,23549.55,11591.21,14852.08,7874.48,67747.57,25019.21,685420.97,119057.13,17124.02,12919.85,1307.8,32926.14,73771.85,5584.63,376131.57,10487.03,61052.67,212762.72,45195.33,47905.53,272524.69,31839.68,542075.69,46966.7,147562.57,31513.44,36160.21,13435.08,43692.71,34712.54,130706.85,60729.98,52474.64,65471.59,11796.4,19741.75,289616.18,58158.49,5362.63,12092.46,13613.58,106395.0,54112.12,315234.04,195438.11,153005.08,37410.31,332809.68,63533.77,15351.9,49069.79,41629.72,394822.93,22975.61,4241.09,93044.22,175774.01,145962.99,147011.88,51916.42,30066.18,454167.43,108619.36,234645.93,22046.64,189886.39,31122.86,586752.64,66068.77,19057.56,32549.94,231058.58,310071.57,76074.91,53331.42,159300.93,70222.12,199492.61,9350.66,4945.09,80097.79,225843.83,24216.65,10070.49,162110.05,633951.24,22154.92,146529.61,15544.26,159788.47,64984.64,653485.58,739949.09,2133.28,36545.32,193967.94,181969.21,157838.93,313057.14,3843.22,41742.49,118435.13,18648.18,2451.09,56882.29,56664.91,328109.75,12321.82,41091.02,972098.97,15887.29,106281.05,53429.58,62610.76,31143.49,41973.46,33215.89,262789.92,33024.9,306584.5,3855.9,75312.66,62770.86,15374.8,9928.72,116104.16,471007.46,490717.98,6263.92,85112.65,34896.81,23524.61,70249.26,9512.22,10437.49,8618.2,8592.16,17290.1,213036.03,327885.24,20843.29,47339.5,212180.63,379986.91,3076.22,14660.46,390.68,4511.29,715833.27,90615.11,35836.15,500353.45,35615.51,4658.46,98212.34,7610.58,57023.27,346011.01,350301.81,548040.42,15506.61,2924.68,141234.85,375791.21,5879.58,27660.36,2774.7,49067.87,28120.56,598520.29,80985.33,72004.95,81208.46,60398.33,564.62,101258.26,138227.35,66631.4,2670.3,1042.27,507805.85,473.35,10541.01,141487.58,14730.59,11167.95,2968.0,80132.42,76588.35,62765.11,4270.08,510064.74,97770.14,713844.67,498911.41,24136.02,512283.72,171786.32,3153.87,8819.09,26294.37,6114.62,49299.65,52705.33,311100.83,632531.88,193975.47,108866.37,5866.57,449173.37,23959.34,29730.17,295067.12,4849.07,1092574.99,128622.47,65307.57,32287.46,199926.55,26067.86,11450.91,17804.42,27170.17,24007.59,52812.21,521587.58,269464.89,27887.39,302667.11,28348.46,6912.38,34760.69,3603.88,34348.38,137394.06,13998.37,22835.55,21240.52,121257.09,284284.94,19968.46,72335.41,588676.27,1225.4,1252.65,106373.0,103469.01,185839.55,21798.14,42293.66,360558.59,82459.35,151939.67,47720.35,292964.39,565725.85,5277.4,127915.06,1618.45,23071.73,154107.79,30303.09,15173.2,46581.96,3854.49,107989.66,124983.97,154854.45,73848.92,43058.67,53129.13,178363.59,495319.5,21087.06],"profit":[11031.81,26790.38,5824.21,91658.77,6262.05,18591.27,12780.05,189343.1,28640.95,258528.99,21578.78,16934.23,17507.78,-182.32,25646.77,48487.02,29532.05,15224.41,54452.25,34112.25,25190.32,10756.03,9857.95,1611.1,3797.15,3242.43,29527.06,5443.63,161881.43,17231.95,8748.14,6237.17,817.38,10051.46,24817.8,2918.31,72461.64,2585.84,21235.71,79065.01,14507.14,19081.52,35722.26,15299.59,169872.32,3150.73,48382.54,16507.04,13839.09,7753.8,12923.19,12637.64,19404.82,26244.83,15886.81,27163.74,6624.08,4230.37,73236.28,27879.01,2046.68,5504.15,5579.38,44951.78,18177.25,95531.29,50313.34,40037.36,13483.91,92853.73,25006.31,5835.94,24650.21,22707.12,54468.27,7101.42,1851.75,35007.67,42921.56,65080.6,32288.0,9525.53,15955.68,127156.27,25225.85,83568.78,7785.1,55727.53,15276.27,110016.12,20483.31,7418.96,11824.56,104090.07,75003.8,30201.13,22282.14,49464.17,13952.86,79303.2,1994.89,2532.85,28833.54,80255.83,3751.87,5158.06,46195.05,188641.45,11318.27,43583.67,7825.99,65205.35,18703.84,59473.99,146162.78,1323.17,13613.34,57709.13,73984.57,61429.27,76061.26,1982.22,11567.19,33838.61,7172.38,741.34,5763.85,14201.31,70952.16,5636.56,14230.52,186807.81,3580.24,33308.56,14730.12,-347.5,14415.67,12023.16,8190.22,63772.98,16074.73,69621.57,868.23,29092.93,23272.56,2939.3,5748.21,31171.69,102096.45,115444.39,3208.35,11201.55,11772.42,8347.44,28066.1,3781.96,5746.48,4469.87,4773.42,5227.24,82191.87,97263.63,9026.41,22491.72,54471.61,14145.85,1473.49,5213.61,176.06,1809.11,135801.19,33329.69,11799.71,141639.48,10882.52,1517.93,41127.53,2043.94,9503.88,112788.36,37891.81,158304.58,6020.1,131.22,47458.68,50844.81,3740.58,13515.86,1849.8,17086.0,12269.28,156922.41,25768.06,28453.51,13534.74,20756.69,360.54,44084.77,51107.31,24974.76,982.18,405.33,107908.11,-354.61,1905.96,42974.89,4123.13,5544.52,713.82,34602.64,28244.64,19023.08,2260.63,148225.08,28479.7,239896.63,87925.95,6479.55,133437.17,42557.15,2013.92,2286.43,10929.58,2930.98,20408.01,6787.46,119143.98,141408.85,34375.4,30533.5,3149.64,127653.87,9323.19,16229.8,78960.5,2072.4,282668.32,14029.58,32323.95,9634.83,47413.96,9125.13,5517.34,7089.87,10477.84,12898.14,22435.6,140176.24,77238.88,7538.69,95520.53,13075.49,2155.26,16417.09,2309.1,13206.81,44224.75,4971.65,7440.96,8746.09,30100.41,48661.5,10778.13,21423.69,142417.19,426.23,504.8,33906.69,35396.33,20077.94,12330.5,21652.61,123312.96,22784.82,50656.69,9672.28,101106.22,59527.45,1840.88,47205.92,1033.47,4614.35,33191.63,17934.48,7341.62,14270.26,1510.54,47383.15,45804.68,68576.88,28428.77,15806.34,20725.89,38033.8,154796.19,8577.68],"orders":[2,3,2,2,1,2,1,3,5,3,1,2,4,1,3,3,4,2,1,3,4,3,1,1,2,1,2,2,2,1,1,1,1,4,3,1,2,1,1,3,1,4,3,1,4,1,2,1,1,2,1,2,2,3,2,1,2,1,1,2,1,2,2,3,4,4,2,2,2,3,1,1,2,1,4,2,1,4,1,2,2,2,4,2,3,2,2,1,2,1,3,2,3,3,3,3,2,3,2,2,2,1,4,4,1,1,3,2,1,4,3,5,3,4,1,1,4,1,4,2,7,1,1,1,1,2,3,3,3,2,2,3,1,4,3,1,3,3,1,2,2,2,1,4,2,1,1,4,4,2,1,3,1,1,4,1,1,3,1,1,5,3,2,2,3,3,2,2,1,2,3,1,1,3,1,1,4,1,1,3,1,3,2,1,4,2,2,1,1,3,3,2,1,2,1,2,1,2,2,2,1,1,3,1,2,2,2,2,1,1,2,2,1,5,1,4,3,2,3,4,1,1,4,2,2,2,8,2,1,3,2,7,2,2,2,2,3,2,1,2,3,2,3,2,3,2,2,2,3,2,2,2,2,2,2,2,5,2,2,1,4,3,2,2,4,1,1,2,4,1,1,4,2,1,2,2,4,3,1,4,1,1,2,1,2,2,1,4,3,1,3,1,3,4,2,3],"returns":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,1,1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,2,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"return_rate":7.022900763358779},"2023":{"kpi":{"sales":33855400.0,"profit":9243717.91,"orders":629,"returns":47},"weekday":{"sales":[6314935.14,4012620.3999999994,5714886.240000001,4322365.38,4702397.470000001,4124980.6899999995,4663214.680000001],"profit":[1542027.95,1288770.79,1308623.92,1098437.1799999997,1409239.09,1189506.5300000003,1407112.45],"orders":[94,105,95,84,92,85,74],"returns":[5,7,7,8,5,6,9]},"month":{"sales":[2478164.25,2377155.36,1672227.63,3275239.1000000006,2864114.54,1973189.07,1800440.74,2104943.41,4976775.7700000005,3241580.11,3976322.6799999992,3115247.34],"profit":[617214.46,482098.67999999993,513320.80999999994,851447.7,919294.77,516499.86,600538.78,547829.63,1382118.82,872445.37,1033621.42,907287.61],"orders":[48,43,43,46,65,41,56,57,65,59,54,52],"returns":[3,2,5,4,5,5,6,3,1,5,4,4]},"segment":[{"customer_segment":"Returning","sales":8654043.629999999,"profit":2650076.8,"orders":133,"returns":7,"py_sales":10143072.78,"delta_abs":-1489029.1500000004},{"customer_segment":"At-Risk","sales":6935777.75,"profit":1531347.11,"orders":132,"returns":8,"py_sales":7241981.26,"delta_abs":-306203.5099999998},{"customer_segment":"Premium","sales":6619132.82,"profit":2079573.06,"orders":143,"returns":18,"py_sales":6217447.55,"delta_abs":401685.2700000005},{"customer_segment":"Churned","sales":5860090.4799999995,"profit":1173572.8,"orders":119,"returns":9,"py_sales":7528906.58,"delta_abs":-1668816.1000000006},{"customer_segment":"New","sales":5786355.32,"profit":1809148.14,"orders":102,"returns":5,"py_sales":8281476.3,"delta_abs":-2495120.9799999995}],"category":[{"category":"Electronics","sales":21706444.0,"profit":4915081.69,"orders":91,"returns":8,"py_sales":25704599.73,"delta_abs":-3998155.7300000004},{"category":"Home & Kitchen","sales":4060069.5,"profit":1305585.42,"orders":73,"returns":2,"py_sales":5254254.96,"delta_abs":-1194185.46},{"category":"Automotive","sales":3363985.28,"profit":904529.1,"orders":95,"returns":8,"py_sales":3183658.69,"delta_abs":180326.58999999985},{"category":"Sports","sales":2436428.45,"profit":976960.88,"orders":85,"returns":6,"py_sales":3060354.97,"delta_abs":-623926.52},{"category":"Clothing","sales":1100947.47,"profit":566529.82,"orders":89,"returns":10,"py_sales":1112714.72,"delta_abs":-11767.25},{"category":"Beauty","sales":928974.12,"profit":419758.62,"orders":97,"returns":4,"py_sales":905983.41,"delta_abs":22990.709999999963},{"category":"Books","sales":258551.18,"profit":155272.38,"orders":99,"returns":9,"py_sales":191317.99,"delta_abs":67233.19}],"region":[{"region":"Central","sales":8665625.65,"profit":2396595.4899999998,"orders":150,"returns":11,"py_sales":8517051.01,"delta_abs":148574.6400000006},{"region":"West","sales":6797419.92,"profit":1797027.59,"orders":126,"returns":10,"py_sales":7784023.42,"delta_abs":-986603.5},{"region":"North","sales":6574607.42,"profit":1753254.45,"orders":116,"returns":13,"py_sales":8357638.28,"delta_abs":-1783030.8600000003},{"region":"South","sales":6478269.75,"profit":1890179.48,"orders":120,"returns":4,"py_sales":7942648.01,"delta_abs":-1464378.2599999998},{"region":"East","sales":5339477.26,"profit":1406660.9,"orders":117,"returns":9,"py_sales":6811523.75,"delta_abs":-1472046.4900000002}],"daily":{"dates":["2023-01-01","2023-01-02","2023-01-03","2023-01-04","2023-01-05","2023-01-06","2023-01-08","2023-01-09","2023-01-10","2023-01-12","2023-01-13","2023-01-14","2023-01-16","2023-01-17","2023-01-18","2023-01-19","2023-01-21","2023-01-22","2023-01-24","2023-01-25","2023-01-26","2023-01-27","2023-01-29","2023-01-30","2023-01-31","2023-02-02","2023-02-03","2023-02-04","2023-02-05","2023-02-06","2023-02-07","2023-02-08","2023-02-09","2023-02-10","2023-02-12","2023-02-13","2023-02-14","2023-02-15","2023-02-16","2023-02-17","2023-02-18","2023-02-19","2023-02-20","2023-02-21","2023-02-22","2023-02-23","2023-02-25","2023-02-26","2023-02-27","2023-02-28","2023-03-01","2023-03-02","2023-03-04","2023-03-06","2023-03-08","2023-03-09","2023-03-10","2023-03-13","2023-03-14","2023-03-15","2023-03-16","2023-03-17","2023-03-18","2023-03-21","2023-03-23","2023-03-24","2023-03-25","2023-03-28","2023-03-29","2023-03-30","2023-03-31","2023-04-02","2023-04-03","2023-04-05","2023-04-06","2023-04-07","2023-04-08","2023-04-09","2023-04-11","2023-04-12","2023-04-13","2023-04-14","2023-04-16","2023-04-17","2023-04-19","2023-04-20","2023-04-21","2023-04-22","2023-04-23","2023-04-24","2023-04-25","2023-04-28","2023-04-29","2023-04-30","2023-05-01","2023-05-02","2023-05-03","2023-05-04","2023-05-05","2023-05-06","2023-05-08","2023-05-09","2023-05-11","2023-05-12","2023-05-13","2023-05-14","2023-05-16","2023-05-17","2023-05-18","2023-05-19","2023-05-20","2023-05-21","2023-05-22","2023-05-23","2023-05-24","2023-05-26","2023-05-27","2023-05-28","2023-05-29","2023-05-31","2023-06-01","2023-06-03","2023-06-04","2023-06-06","2023-06-07","2023-06-09","2023-06-10","2023-06-11","2023-06-12","2023-06-13","2023-06-14","2023-06-15","2023-06-17","2023-06-18","2023-06-19","2023-06-20","2023-06-21","2023-06-22","2023-06-23","2023-06-24","2023-06-25","2023-06-26","2023-06-27","2023-06-28","2023-06-30","2023-07-01","2023-07-02","2023-07-03","2023-07-04","2023-07-05","2023-07-06","2023-07-07","2023-07-08","2023-07-10","2023-07-11","2023-07-12","2023-07-13","2023-07-14","2023-07-15","2023-07-16","2023-07-17","2023-07-18","2023-07-19","2023-07-20","2023-07-22","2023-07-23","2023-07-24","2023-07-25","2023-07-26","2023-07-27","2023-07-28","2023-07-29","2023-07-30","2023-07-31","2023-08-01","2023-08-02","2023-08-03","2023-08-04","2023-08-05","2023-08-06","2023-08-07","2023-08-08","2023-08-09","2023-08-11","2023-08-12","2023-08-13","2023-08-14","2023-08-15","2023-08-16","2023-08-17","2023-08-18","2023-08-20","2023-08-21","2023-08-22","2023-08-23","2023-08-24","2023-08-25","2023-08-27","2023-08-28","2023-08-29","2023-09-02","2023-09-04","2023-09-05","2023-09-06","2023-09-07","2023-09-08","2023-09-09","2023-09-10","2023-09-11","2023-09-13","2023-09-15","2023-09-16","2023-09-18","2023-09-20","2023-09-21","2023-09-22","2023-09-23","2023-09-24","2023-09-25","2023-09-26","2023-09-27","2023-09-28","2023-09-29","2023-10-01","2023-10-03","2023-10-04","2023-10-05","2023-10-06","2023-10-07","2023-10-08","2023-10-09","2023-10-11","2023-10-12","2023-10-14","2023-10-15","2023-10-16","2023-10-17","2023-10-18","2023-10-19","2023-10-20","2023-10-21","2023-10-22","2023-10-23","2023-10-24","2023-10-25","2023-10-27","2023-10-28","2023-10-30","2023-10-31","2023-11-01","2023-11-02","2023-11-03","2023-11-04","2023-11-07","2023-11-08","2023-11-09","2023-11-10","2023-11-11","2023-11-12","2023-11-13","2023-11-14","2023-11-17","2023-11-18","2023-11-19","2023-11-20","2023-11-21","2023-11-22","2023-11-23","2023-11-24","2023-11-25","2023-11-26","2023-11-28","2023-11-29","2023-12-01","2023-12-02","2023-12-03","2023-12-04","2023-12-05","2023-12-06","2023-12-07","2023-12-08","2023-12-09","2023-12-10","2023-12-11","2023-12-12","2023-12-13","2023-12-14","2023-12-15","2023-12-16","2023-12-17","2023-12-18","2023-12-19","2023-12-20","2023-12-21","2023-12-22","2023-12-23","2023-12-24","2023-12-26","2023-12-27","2023-12-28","2023-12-29","2023-12-30"],"sales":[17872.33,31902.98,237388.77,23892.25,154560.5,510.09,10751.97,402689.13,26143.24,45252.23,1733.62,123546.39,38063.6,245182.89,109348.73,335953.01,20053.71,11045.25,51937.57,6327.58,2173.76,3584.16,520264.77,53421.55,4564.17,7220.06,27559.27,70695.38,47144.79,845.87,12904.83,234.8,768389.66,998.56,241.86,60591.48,84292.26,54585.78,6950.64,4558.58,367246.09,27764.83,286519.97,28622.04,379367.69,2280.8,93943.39,20196.58,13714.54,10285.61,16063.26,22718.77,3969.61,45240.63,5938.08,1654.03,331108.56,4643.28,8476.5,50367.31,244312.95,106116.8,89268.09,169175.05,10340.21,387734.0,71669.96,17122.73,17815.95,66697.12,1794.74,8621.03,255351.6,482023.2,58166.01,72228.18,83797.94,137309.54,4923.68,344393.17,5104.49,96484.71,464555.17,111046.9,126194.25,8036.75,41970.86,138427.24,23325.6,5691.52,65561.05,39695.59,144624.25,557706.37,196315.27,74351.91,58282.71,69619.08,17356.48,24259.86,61988.39,964306.55,41539.0,66881.07,4189.8,40265.58,100882.24,25707.87,16367.21,33862.37,44133.75,2245.17,161356.79,22837.56,577169.69,27987.78,150175.2,63979.26,786.45,17267.5,96484.75,25737.05,13312.06,74310.18,176223.63,2606.51,81746.22,2362.84,8739.35,2786.77,18710.69,84082.83,91033.93,27273.52,530691.83,37744.51,32230.26,11802.19,74595.5,7844.82,22732.4,359187.78,64238.59,90216.43,36494.43,101644.33,159230.41,139464.78,96622.73,90349.07,6636.84,47240.0,2922.49,31721.93,52928.89,46354.63,65286.79,36988.11,52518.97,1825.18,103987.13,4571.49,46048.8,14346.76,32930.82,19270.19,1986.48,87132.1,23743.32,218.72,405898.5,43912.6,23760.23,60898.45,20064.93,32863.67,127208.05,5512.28,16073.39,32631.26,286881.55,49533.4,136355.84,25019.22,27606.97,84899.58,16078.34,56422.03,97965.91,2694.55,109591.23,85479.95,197101.89,35736.46,45415.19,5069.81,14685.81,39772.08,535312.29,18967.73,158477.77,21875.93,244571.5,294167.39,87979.4,111611.59,240601.92,6194.17,686498.68,582267.63,858368.1,72797.22,389140.84,15009.0,19216.22,37362.09,13637.89,203764.02,91917.78,54151.09,151925.91,590561.54,44678.09,217128.86,105776.02,22358.42,14241.86,134101.39,717405.87,13898.39,3253.88,248741.16,7101.15,10648.91,540675.77,110000.03,110668.51,87286.8,92401.36,22047.26,160777.16,22002.79,14920.95,10263.79,406449.24,4443.52,11999.09,144023.71,8964.22,10406.65,37218.87,114717.4,63648.68,153966.12,64770.59,366833.74,247145.2,490784.72,528172.73,7366.2,305651.13,91111.66,66331.23,5674.05,625665.44,8440.84,208147.11,229307.52,301887.53,8074.09,8098.51,20773.15,12129.52,2733.83,4122.45,46165.08,68091.96,6994.84,10362.21,54561.01,311158.14,4425.11,96974.9,134242.06,147504.2,419.44,33913.2,92232.75,36557.77,14478.49,15715.93,3971.14,120746.09,18511.28,7916.08,148549.77,494147.12,100905.39,348241.82,489350.66,300085.83,2168.79],"profit":[5736.8,7975.74,63293.88,12190.55,57969.61,311.35,4769.45,62756.74,7903.77,16746.34,646.24,22552.38,15007.12,75803.73,18426.27,16587.9,4046.81,4853.1,18065.24,3721.52,1152.58,2402.57,175311.2,16835.72,2147.85,3469.38,15955.37,12528.3,25573.69,550.8,6452.42,76.65,123457.58,487.93,63.35,25128.0,29031.03,2951.76,2918.66,2576.55,76869.74,5093.09,8552.83,13028.25,84068.23,997.85,24028.73,8393.38,4269.89,5575.22,6500.31,8056.15,1649.71,18441.55,3729.83,194.59,107320.78,745.42,3463.51,14050.67,85866.23,42913.5,8605.75,57328.34,5938.18,101568.66,27577.96,3713.37,6308.9,8545.34,802.06,3722.72,38133.15,132203.57,22924.64,32522.08,27171.47,49122.39,1984.17,7115.86,2496.61,20675.29,128164.09,38137.32,33651.8,3496.66,11790.5,33031.67,11500.03,3557.2,23706.8,18225.36,53254.48,154859.84,44499.89,22041.95,29031.61,28439.07,7343.12,10040.36,20604.72,321357.2,8052.69,26430.51,1958.27,11157.93,25352.29,7799.04,8361.51,12541.07,17607.98,1158.8,55459.95,3879.53,162421.66,3650.58,55616.19,27371.42,508.88,6608.55,32067.98,7353.44,6017.78,18266.99,59405.42,1485.43,36525.45,1046.52,4199.43,1171.25,7332.57,31940.79,28251.91,14876.46,34489.51,17389.33,14852.45,3755.25,15532.53,2061.59,9945.42,105792.57,25072.51,30762.93,6904.35,33076.19,23618.89,39854.01,37061.68,24213.53,3081.39,23620.0,1840.09,15412.98,23017.1,4214.06,14024.56,14225.15,20881.04,-143.41,45385.86,2329.2,19992.34,5399.71,15256.34,7226.32,1316.88,37544.74,11377.01,-185.04,123261.41,15261.27,11503.71,26871.77,8599.25,6667.99,38229.52,3285.1,6966.21,9323.22,39495.38,13899.57,9485.44,9111.51,14460.79,23138.32,5024.48,22110.49,25692.55,1208.02,36230.33,19492.94,43123.36,13166.06,11089.76,2453.37,6956.44,20788.05,148777.2,9054.28,37384.13,5162.87,84680.34,51100.09,30644.63,27354.1,68883.68,3164.36,230033.78,111425.41,282512.76,23150.57,82352.06,4941.99,9790.69,19475.99,4994.15,71952.62,32554.58,27392.42,34278.73,126532.68,12356.19,74569.51,36542.59,10097.85,2397.14,44063.23,216551.13,6452.82,1541.31,26982.89,2323.7,5440.2,131192.72,28161.27,30991.83,14547.8,27155.28,10627.47,57279.28,5937.81,7682.12,5489.93,68218.34,1889.77,5616.6,46640.16,4052.62,1486.67,16486.4,40941.85,25465.06,37047.81,36339.75,110061.97,58698.33,114124.73,138470.38,3318.84,66077.59,32467.0,19594.69,3954.64,168718.77,5221.16,27752.95,65798.44,41458.39,3588.49,2099.61,9839.91,4607.99,1313.66,2159.38,23082.54,15016.07,3244.15,3095.05,20356.75,107204.21,1285.91,38347.88,45447.5,43536.34,274.81,19602.77,37352.12,12621.14,4258.38,4490.27,2552.87,49339.09,10866.4,2979.4,32046.91,139943.68,19290.23,108191.68,118773.21,39768.85,846.36],"orders":[1,1,3,3,2,1,2,1,1,1,1,2,2,4,3,4,2,2,1,2,2,1,3,2,1,1,1,1,2,1,1,1,2,1,1,5,2,1,2,2,2,2,1,3,2,1,2,1,1,4,3,1,1,3,1,1,3,1,1,2,3,2,2,3,2,3,3,1,4,1,2,1,2,3,2,3,2,3,1,2,2,1,2,1,1,2,2,3,1,1,4,3,2,2,2,4,2,3,1,3,2,6,3,4,2,1,2,2,1,2,2,1,4,3,6,1,4,2,1,1,2,1,1,1,2,1,2,1,1,1,1,2,1,1,4,2,2,1,2,2,1,2,3,3,1,2,3,2,3,4,1,1,1,3,2,1,2,2,1,1,4,2,2,2,2,1,1,2,1,1,2,3,2,2,1,1,2,1,2,1,3,2,3,3,1,2,1,4,3,1,3,3,4,1,1,1,1,3,5,4,5,3,5,2,4,4,2,1,5,4,2,2,2,1,2,1,1,6,2,3,2,3,3,1,3,3,2,3,3,1,1,2,3,1,4,6,3,1,2,3,2,2,2,1,3,1,1,3,2,1,3,5,1,3,2,2,5,5,2,1,2,2,4,1,1,2,1,4,2,1,1,1,2,1,1,1,2,2,3,3,3,1,3,2,2,1,1,3,1,1,1,1,2,3,2,2,3,2,2,1,1,1],"returns":[0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,2,1,0,0,1,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},"return_rate":7.472178060413355},"2024":{"kpi":{"sales":32927913.949999996,"profit":9596644.459999999,"orders":657,"returns":56},"weekday":{"sales":[3273598.19,6055306.530000001,3499202.14,4193898.7900000005,6987740.91,3834644.3499999996,5083523.04],"profit":[1000254.2899999999,1801149.38,957128.8099999999,1274473.93,1920362.9199999997,1143178.0200000003,1500097.1100000003],"orders":[81,95,80,93,114,91,103],"returns":[1,11,7,6,14,7,10]},"month":{"sales":[3398429.5100000002,3829098.5900000003,3368355.09,3450099.62,2784578.66,2212915.04,2436856.8899999997,958202.33,2820680.47,2691654.24,2174179.31,2802864.1999999997],"profit":[990907.42,1145399.64,926028.71,866584.0,801356.1799999999,618125.07,811525.4900000001,273657.6599999999,911409.45,905591.9600000001,718160.95,627897.9300000002],"orders":[57,61,64,48,56,46,62,50,52,58,53,50],"returns":[3,7,7,2,7,6,2,2,5,7,5,3]},"segment":[{"customer_segment":"Premium","sales":9174002.32,"profit":2926168.52,"orders":149,"returns":10,"py_sales":6619132.82,"delta_abs":2554869.5},{"customer_segment":"Returning","sales":7152821.99,"profit":2255953.2,"orders":128,"returns":9,"py_sales":8654043.629999999,"delta_abs":-1501221.6399999987},{"customer_segment":"New","sales":6672708.34,"profit":2083780.84,"orders":131,"returns":15,"py_sales":5786355.32,"delta_abs":886353.0199999996},{"customer_segment":"Churned","sales":5458982.04,"profit":1191077.29,"orders":129,"returns":12,"py_sales":5860090.4799999995,"delta_abs":-401108.4399999995},{"customer_segment":"At-Risk","sales":4469399.26,"profit":1139664.6099999999,"orders":120,"returns":10,"py_sales":6935777.75,"delta_abs":-2466378.49}],"category":[{"category":"Electronics","sales":18765978.59,"profit":4338464.33,"orders":92,"returns":13,"py_sales":21706444.0,"delta_abs":-2940465.41},{"category":"Home & Kitchen","sales":5986637.93,"profit":2172618.72,"orders":95,"returns":7,"py_sales":4060069.5,"delta_abs":1926568.4299999997},{"category":"Automotive","sales":3422475.66,"profit":994967.25,"orders":92,"returns":6,"py_sales":3363985.28,"delta_abs":58490.380000000354},{"category":"Sports","sales":2594602.63,"profit":1038306.72,"orders":97,"returns":11,"py_sales":2436428.45,"delta_abs":158174.1799999997},{"category":"Clothing","sales":1046429.34,"profit":533860.82,"orders":89,"returns":9,"py_sales":1100947.47,"delta_abs":-54518.130000000005},{"category":"Beauty","sales":881246.58,"profit":385027.16,"orders":99,"returns":5,"py_sales":928974.12,"delta_abs":-47727.54000000004},{"category":"Books","sales":230543.22,"profit":133399.46,"orders":93,"returns":5,"py_sales":258551.18,"delta_abs":-28007.959999999992}],"region":[{"region":"South","sales":8090902.14,"profit":2597071.49,"orders":142,"returns":14,"py_sales":6478269.75,"delta_abs":1612632.3899999997},{"region":"Central","sales":7207523.92,"profit":1927007.46,"orders":134,"returns":7,"py_sales":8665625.65,"delta_abs":-1458101.7300000004},{"region":"North","sales":6946528.16,"profit":1883230.87,"orders":133,"returns":11,"py_sales":6574607.42,"delta_abs":371920.7400000002},{"region":"East","sales":6862990.24,"profit":1952862.49,"orders":130,"returns":11,"py_sales":5339477.26,"delta_abs":1523512.9800000004},{"region":"West","sales":3819969.4899999998,"profit":1236472.15,"orders":118,"returns":13,"py_sales":6797419.92,"delta_abs":-2977450.43}],"daily":{"dates":["2024-01-01","2024-01-02","2024-01-03","2024-01-04","2024-01-05","2024-01-06","2024-01-07","2024-01-08","2024-01-09","2024-01-10","2024-01-11","2024-01-12","2024-01-13","2024-01-15","2024-01-16","2024-01-17","2024-01-18","2024-01-19","2024-01-20","2024-01-21","2024-01-22","2024-01-23","2024-01-24","2024-01-25","2024-01-26","2024-01-29","2024-01-30","2024-01-31","2024-02-01","2024-02-02","2024-02-03","2024-02-04","2024-02-05","2024-02-06","2024-02-07","2024-02-08","2024-02-09","2024-02-10","2024-02-11","2024-02-12","2024-02-13","2024-02-14","2024-02-15","2024-02-16","2024-02-17","2024-02-18","2024-02-19","2024-02-20","2024-02-21","2024-02-22","2024-02-23","2024-02-24","2024-02-25","2024-02-26","2024-02-28","2024-03-01","2024-03-02","2024-03-03","2024-03-04","2024-03-05","2024-03-06","2024-03-07","2024-03-08","2024-03-10","2024-03-11","2024-03-12","2024-03-13","2024-03-14","2024-03-15","2024-03-16","2024-03-17","2024-03-18","2024-03-19","2024-03-21","2024-03-22","2024-03-23","2024-03-24","2024-03-25","2024-03-26","2024-03-27","2024-03-29","2024-03-30","2024-03-31","2024-04-01","2024-04-02","2024-04-03","2024-04-05","2024-04-10","2024-04-11","2024-04-12","2024-04-13","2024-04-15","2024-04-16","2024-04-17","2024-04-18","2024-04-19","2024-04-20","2024-04-21","2024-04-22","2024-04-23","2024-04-24","2024-04-25","2024-04-26","2024-04-27","2024-04-28","2024-04-29","2024-04-30","2024-05-01","2024-05-02","2024-05-03","2024-05-05","2024-05-06","2024-05-07","2024-05-08","2024-05-09","2024-05-10","2024-05-11","2024-05-12","2024-05-14","2024-05-16","2024-05-17","2024-05-18","2024-05-19","2024-05-20","2024-05-22","2024-05-23","2024-05-24","2024-05-25","2024-05-26","2024-05-29","2024-05-31","2024-06-01","2024-06-02","2024-06-03","2024-06-04","2024-06-05","2024-06-06","2024-06-07","2024-06-08","2024-06-09","2024-06-10","2024-06-13","2024-06-14","2024-06-15","2024-06-16","2024-06-17","2024-06-18","2024-06-19","2024-06-20","2024-06-21","2024-06-22","2024-06-23","2024-06-24","2024-06-25","2024-06-26","2024-06-27","2024-06-28","2024-06-29","2024-06-30","2024-07-01","2024-07-02","2024-07-03","2024-07-04","2024-07-07","2024-07-08","2024-07-09","2024-07-10","2024-07-11","2024-07-12","2024-07-13","2024-07-14","2024-07-15","2024-07-16","2024-07-17","2024-07-19","2024-07-20","2024-07-21","2024-07-22","2024-07-23","2024-07-24","2024-07-25","2024-07-26","2024-07-27","2024-07-28","2024-07-29","2024-07-30","2024-08-01","2024-08-02","2024-08-03","2024-08-04","2024-08-06","2024-08-08","2024-08-09","2024-08-10","2024-08-11","2024-08-12","2024-08-13","2024-08-14","2024-08-15","2024-08-16","2024-08-18","2024-08-19","2024-08-20","2024-08-21","2024-08-22","2024-08-23","2024-08-24","2024-08-25","2024-08-26","2024-08-27","2024-08-28","2024-08-29","2024-08-30","2024-08-31","2024-09-01","2024-09-02","2024-09-03","2024-09-04","2024-09-05","2024-09-06","2024-09-07","2024-09-08","2024-09-09","2024-09-10","2024-09-11","2024-09-15","2024-09-16","2024-09-18","2024-09-19","2024-09-20","2024-09-21","2024-09-22","2024-09-23","2024-09-24","2024-09-26","2024-09-27","2024-09-28","2024-09-29","2024-09-30","2024-10-01","2024-10-02","2024-10-03","2024-10-04","2024-10-05","2024-10-06","2024-10-07","2024-10-08","2024-10-10","2024-10-11","2024-10-12","2024-10-13","2024-10-15","2024-10-16","2024-10-17","2024-10-18","2024-10-19","2024-10-20","2024-10-21","2024-10-22","2024-10-23","2024-10-24","2024-10-25","2024-10-26","2024-10-28","2024-10-29","2024-11-01","2024-11-03","2024-11-04","2024-11-05","2024-11-07","2024-11-08","2024-11-09","2024-11-11","2024-11-12","2024-11-13","2024-11-15","2024-11-16","2024-11-17","2024-11-19","2024-11-20","2024-11-21","2024-11-22","2024-11-24","2024-11-25","2024-11-26","2024-11-27","2024-11-28","2024-11-29","2024-11-30","2024-12-01","2024-12-03","2024-12-06","2024-12-07","2024-12-08","2024-12-09","2024-12-10","2024-12-12","2024-12-13","2024-12-14","2024-12-16","2024-12-17","2024-12-19","2024-12-20","2024-12-21","2024-12-22","2024-12-23","2024-12-25","2024-12-26","2024-12-27","2024-12-28","2024-12-29","2024-12-30","2024-12-31"],"sales":[31682.35,309381.51,294500.38,25400.14,216616.0,66670.92,177730.28,89476.07,134729.42,55040.3,146910.31,176665.12,71651.55,12074.48,40812.56,25316.85,115143.79,3152.32,27317.5,17088.22,139408.29,360311.89,183507.17,77628.12,92909.55,34636.1,467085.4,5582.92,17379.44,596409.47,11683.19,216659.51,114336.88,208189.24,57211.56,24033.14,81162.19,466898.5,34406.61,63180.95,5939.62,13657.99,205904.39,33467.77,145477.58,714173.1,40034.14,111501.9,37602.25,66751.92,101062.09,79030.59,169920.93,196890.68,16132.96,69198.17,120113.02,228478.12,37580.91,92914.68,261091.92,25892.55,300876.51,9265.03,8548.65,126401.46,575631.06,18298.71,145589.87,4857.25,9666.34,15971.81,101583.18,434068.95,79670.53,15309.41,39769.96,2840.33,535512.37,2508.21,25230.14,1813.05,79672.9,55004.93,9231.23,126705.78,261628.55,20777.35,22369.33,6392.51,7555.24,8104.47,1841.98,40025.56,18304.52,107705.49,155100.79,584473.0,439174.38,28305.64,5846.68,68223.4,2077.39,421823.97,783052.99,255941.82,20432.62,124160.01,35787.57,568463.01,129939.57,27252.05,514835.17,10930.28,74522.8,3518.3,27445.4,614.71,26200.45,286292.96,275322.6,4833.57,35274.52,1819.83,220364.5,27058.61,19431.77,72113.52,135400.33,91289.7,71707.43,26514.23,55017.5,4442.5,5995.51,9324.11,6772.81,20958.9,3594.27,29072.28,14824.82,583549.09,104392.4,118470.98,202485.77,26795.34,25988.35,170856.76,100624.79,155805.08,55833.61,56150.87,12297.98,1876.54,3827.65,35243.46,322218.75,27602.89,32377.8,157790.89,58236.24,125600.57,68609.56,41961.94,111031.2,68244.82,161899.04,26535.29,82420.35,6031.42,107318.82,10672.23,10190.54,142249.6,13815.68,512653.48,170684.38,3443.58,185547.69,172336.6,13810.48,32291.13,5897.71,25426.97,32596.35,89560.33,62136.03,72108.12,14583.54,14149.68,39641.7,23439.33,26082.78,25185.33,14507.66,119393.32,19536.07,7425.69,38422.98,3132.1,47604.17,3060.68,19126.41,8704.63,60959.62,158391.11,70051.55,11858.68,4753.87,37823.17,4242.82,3755.47,26203.89,21921.93,36423.1,31409.92,1303.74,104347.78,24650.83,295218.19,97980.62,38763.2,122231.83,865856.16,48117.89,3820.7,88650.13,143587.44,17041.74,80816.03,17716.07,1089.46,131056.14,142625.45,8330.69,130124.09,32188.3,339502.33,17828.64,36233.94,94723.73,132251.97,63732.91,204463.14,60464.03,49740.13,190255.4,240083.88,49790.24,134515.84,67862.94,38777.49,3521.85,28192.03,523188.84,50984.91,33346.96,5743.26,2860.82,24994.97,32291.45,538897.47,29335.63,1980.4,53420.01,98411.91,79717.06,40520.28,92506.51,26687.86,14883.35,53755.86,10425.28,548151.1,6888.14,318494.84,19913.37,131295.44,2059.94,45690.39,268683.15,78046.47,10924.31,26209.66,49935.76,51233.55,28011.04,143877.63,27856.41,4630.39,59807.18,79457.18,55932.06,74891.39,10403.31,8246.43,628853.27,23677.1,361316.69,86776.34,305342.48,38773.09,233075.02,3876.21,21818.44,435906.44,1745.5,6218.23,59972.57,156773.25,4770.65,139654.55,946.43],"profit":[3032.44,68027.92,79415.83,10722.44,69948.91,22745.25,74036.4,30238.78,47480.88,31424.97,46909.15,16360.87,25538.5,5606.01,8330.29,7233.39,39544.33,2105.78,12506.73,8094.42,39613.93,112677.63,49631.18,21103.13,38144.58,12714.52,105200.04,2519.12,7666.65,166563.22,6249.15,75253.6,30596.82,84610.04,10138.75,9788.72,29901.86,102204.93,10664.4,19425.52,2556.29,3151.85,60428.46,16030.43,64518.42,191878.94,15733.83,30532.34,15313.43,17139.0,33755.02,32775.67,30168.84,72303.6,6049.86,30024.65,48114.88,68197.13,16971.48,33552.07,36027.8,8778.23,29251.88,4117.79,3808.41,45441.62,143469.51,4611.98,47639.39,1094.59,4778.86,4140.84,38077.32,125134.36,28423.33,5039.81,12022.2,710.08,146610.16,1164.53,13630.08,358.35,24837.38,23025.32,5913.56,27916.41,32372.77,9305.01,12308.54,3114.3,4572.91,3863.76,450.21,18553.93,7945.58,40389.56,54512.14,110967.6,130187.03,9422.26,2237.62,21326.87,744.51,102903.25,147885.85,89579.64,7085.37,51338.4,16028.15,137283.02,56892.59,13793.33,132695.56,4167.09,29357.21,1719.17,5246.92,387.04,13261.96,89874.16,77966.69,2354.82,9744.75,973.4,23678.47,14851.44,7028.51,14261.61,33439.93,33593.02,31418.94,10060.36,25438.2,2460.06,1139.42,3809.28,3530.51,8584.35,1569.1,13838.29,4360.24,138032.68,33588.43,31784.9,56979.66,5727.56,11864.25,30702.82,36493.22,32301.05,19362.54,18296.35,1756.86,829.52,1269.92,13216.3,91977.11,11739.16,7412.93,56841.8,4801.62,42682.07,20292.97,11989.31,42975.37,20127.22,62680.21,11926.04,23509.63,2468.87,45124.52,4199.9,4311.38,40333.63,3947.34,177194.48,66694.72,1946.37,53013.63,54753.6,6180.83,13601.09,2397.8,6856.71,4774.04,25900.34,18627.15,4180.18,4821.74,6914.61,10378.09,12785.09,8754.06,13192.49,7411.52,21355.81,7696.03,4455.41,12105.87,2013.49,12829.53,1360.3,6865.89,4096.3,18558.19,35826.56,14895.95,5006.15,3283.6,13487.05,1763.25,2430.01,9130.52,9432.82,7052.6,10520.45,-317.43,29984.19,10950.23,89051.89,45229.29,16005.75,31196.65,276746.5,20550.35,1796.15,30065.09,34483.34,5858.34,27530.74,7459.39,537.84,40632.35,38460.8,3542.2,25036.75,14682.03,138472.35,5881.61,12369.07,29406.93,48724.41,24251.42,44341.41,26778.61,11250.74,86247.25,105835.63,23251.55,47875.45,27620.95,18131.18,1844.78,-364.01,149984.12,19198.84,15558.99,3155.93,749.41,8700.03,11231.81,157336.61,9844.32,724.38,21542.15,29731.57,22354.03,4767.09,28877.51,8286.32,5157.16,15427.81,5638.88,180934.27,1777.49,93028.49,10091.48,47260.56,1018.4,20034.69,105485.68,27533.97,6324.6,9331.2,23790.71,7415.39,8593.79,40376.38,14923.48,1502.9,24803.85,37066.25,18868.65,27540.5,5547.24,5497.62,109861.96,6801.69,43803.93,33956.14,29380.44,15965.39,52997.62,2076.38,11043.9,102566.23,54.96,2804.92,9995.43,45437.42,2087.16,37659.66,577.69],"orders":[1,2,1,2,1,3,3,2,3,3,2,2,2,1,2,1,1,2,3,1,2,3,3,2,3,1,4,1,3,2,1,5,3,2,1,4,1,3,3,3,1,1,1,2,2,3,2,1,1,1,4,4,2,4,1,2,3,4,2,2,4,2,1,1,1,2,2,1,6,1,1,1,3,5,3,2,2,1,5,1,1,1,4,1,2,2,3,3,3,1,1,1,1,4,2,1,1,3,2,2,1,3,2,4,2,1,2,4,2,5,2,3,2,3,4,1,1,1,1,3,4,1,1,1,1,2,1,2,2,5,4,2,1,1,1,1,1,1,2,3,1,2,3,1,4,1,1,2,2,1,3,1,1,1,1,1,4,1,2,3,3,4,1,2,4,4,4,2,2,1,3,2,1,3,1,2,2,1,1,3,3,4,2,1,1,2,2,1,2,3,4,1,2,2,1,4,1,1,1,1,2,1,1,1,3,1,3,2,1,3,1,1,2,2,2,2,1,2,2,2,3,6,2,2,1,2,3,3,2,1,1,1,1,1,2,3,3,3,1,3,2,1,2,1,2,1,2,4,2,2,5,3,1,1,2,3,4,2,1,1,1,5,4,1,2,4,2,1,3,2,2,2,2,3,1,1,2,3,1,2,5,3,1,2,2,1,3,3,2,1,3,3,1,2,4,1,4,2,4,3,3,1,3,2,1,1,2,2,1,3,1,1,1],"returns":[0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,2,0,0,0,0,2,0,0,1,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,0,0,1,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"return_rate":8.52359208523592},"all":{"kpi":{"sales":106196198.42,"profit":29585606.22,"orders":1941,"returns":149},"weekday":{"sales":[15312460.98,14792062.55,16040819.11,15146087.23,17467464.950000003,12405469.319999998,15031834.280000001],"profit":[4100390.11,4577812.59,4199001.58,4151281.09,4820761.99,3478859.3800000004,4257499.48],"orders":[268,286,273,272,305,262,275],"returns":[16,24,16,24,28,17,24]},"month":{"sales":[8632234.95,8021235.35,7488253.949999999,10035125.059999999,8787488.84,8653438.21,7596830.619999999,7120300.26,11160104.780000001,10444031.5,9113045.24,9144109.66],"profit":[2432302.1800000006,2113239.61,2186256.28,2667391.19,2664782.74,2138895.83,2248016.94,1835155.4300000002,3261909.88,2993418.12,2550932.42,2493305.6],"orders":[149,141,160,146,174,156,181,156,166,190,162,160],"returns":[6,10,19,10,12,21,14,9,11,18,12,7]},"segment":[{"customer_segment":"Returning","sales":25949938.4,"profit":7809102.49,"orders":395,"returns":26},{"customer_segment":"Premium","sales":22010582.69,"profit":6995278.31,"orders":412,"returns":35},{"customer_segment":"New","sales":20740539.96,"profit":6567841.47,"orders":352,"returns":30},{"customer_segment":"Churned","sales":18847979.1,"profit":4110886.58,"orders":388,"returns":33},{"customer_segment":"At-Risk","sales":18647158.27,"profit":4102497.37,"orders":394,"returns":25}],"category":[{"category":"Electronics","sales":66177022.32,"profit":14939851.85,"orders":286,"returns":33},{"category":"Home & Kitchen","sales":15300962.39,"profit":5318597.21,"orders":260,"returns":15},{"category":"Automotive","sales":9970119.63,"profit":2794056.85,"orders":281,"returns":18},{"category":"Sports","sales":8091386.05,"profit":3235019.12,"orders":284,"returns":20},{"category":"Clothing","sales":3260091.53,"profit":1672077.89,"orders":271,"returns":28},{"category":"Beauty","sales":2716204.11,"profit":1223275.27,"orders":293,"returns":16},{"category":"Books","sales":680412.39,"profit":402728.03,"orders":266,"returns":19}],"region":[{"region":"Central","sales":24390200.58,"profit":6615706.71,"orders":422,"returns":30},{"region":"South","sales":22511819.9,"profit":6671362.67,"orders":389,"returns":22},{"region":"North","sales":21878773.86,"profit":5771501.7,"orders":371,"returns":27},{"region":"East","sales":19013991.25,"profit":5397459.4799999995,"orders":384,"returns":34},{"region":"West","sales":18401412.83,"profit":5129575.66,"orders":375,"returns":36}],"daily":{"dates":["2022-01-02","2022-01-03","2022-01-04","2022-01-06","2022-01-07","2022-01-08","2022-01-10","2022-01-11","2022-01-14","2022-01-17","2022-01-18","2022-01-19","2022-01-20","2022-01-22","2022-01-24","2022-01-25","2022-01-26","2022-01-29","2022-02-01","2022-02-02","2022-02-03","2022-02-04","2022-02-05","2022-02-07","2022-02-08","2022-02-10","2022-02-11","2022-02-14","2022-02-16","2022-02-17","2022-02-18","2022-02-20","2022-02-22","2022-02-23","2022-02-24","2022-02-25","2022-02-27","2022-02-28","2022-03-01","2022-03-02","2022-03-04","2022-03-05","2022-03-06","2022-03-07","2022-03-08","2022-03-09","2022-03-10","2022-03-11","2022-03-12","2022-03-13","2022-03-14","2022-03-16","2022-03-17","2022-03-18","2022-03-19","2022-03-20","2022-03-21","2022-03-22","2022-03-23","2022-03-24","2022-03-26","2022-03-27","2022-03-28","2022-03-29","2022-03-31","2022-04-01","2022-04-02","2022-04-03","2022-04-04","2022-04-05","2022-04-06","2022-04-07","2022-04-08","2022-04-09","2022-04-10","2022-04-11","2022-04-12","2022-04-14","2022-04-15","2022-04-16","2022-04-17","2022-04-18","2022-04-20","2022-04-22","2022-04-24","2022-04-25","2022-04-26","2022-04-28","2022-04-29","2022-05-01","2022-05-02","2022-05-03","2022-05-04","2022-05-05","2022-05-07","2022-05-08","2022-05-09","2022-05-10","2022-05-11","2022-05-13","2022-05-15","2022-05-16","2022-05-18","2022-05-19","2022-05-20","2022-05-21","2022-05-22","2022-05-26","2022-05-29","2022-05-30","2022-05-31","2022-06-01","2022-06-02","2022-06-03","2022-06-04","2022-06-05","2022-06-07","2022-06-08","2022-06-09","2022-06-10","2022-06-11","2022-06-12","2022-06-13","2022-06-14","2022-06-15","2022-06-16","2022-06-17","2022-06-18","2022-06-19","2022-06-21","2022-06-22","2022-06-23","2022-06-24","2022-06-25","2022-06-26","2022-06-27","2022-06-28","2022-06-29","2022-07-01","2022-07-02","2022-07-03","2022-07-04","2022-07-05","2022-07-06","2022-07-07","2022-07-08","2022-07-09","2022-07-10","2022-07-11","2022-07-13","2022-07-14","2022-07-15","2022-07-16","2022-07-17","2022-07-18","2022-07-19","2022-07-20","2022-07-21","2022-07-22","2022-07-23","2022-07-25","2022-07-26","2022-07-27","2022-07-28","2022-07-29","2022-07-30","2022-07-31","2022-08-01","2022-08-02","2022-08-03","2022-08-05","2022-08-06","2022-08-07","2022-08-08","2022-08-09","2022-08-10","2022-08-12","2022-08-13","2022-08-14","2022-08-16","2022-08-18","2022-08-19","2022-08-20","2022-08-21","2022-08-22","2022-08-25","2022-08-26","2022-08-27","2022-08-28","2022-08-29","2022-08-30","2022-08-31","2022-09-01","2022-09-02","2022-09-03","2022-09-04","2022-09-05","2022-09-06","2022-09-07","2022-09-08","2022-09-09","2022-09-10","2022-09-12","2022-09-13","2022-09-14","2022-09-16","2022-09-17","2022-09-18","2022-09-19","2022-09-20","2022-09-21","2022-09-22","2022-09-23","2022-09-25","2022-09-26","2022-09-28","2022-09-29","2022-09-30","2022-10-01","2022-10-02","2022-10-03","2022-10-04","2022-10-05","2022-10-06","2022-10-07","2022-10-08","2022-10-09","2022-10-10","2022-10-11","2022-10-12","2022-10-13","2022-10-14","2022-10-15","2022-10-16","2022-10-17","2022-10-18","2022-10-19","2022-10-20","2022-10-21","2022-10-22","2022-10-23","2022-10-26","2022-10-27","2022-10-29","2022-10-30","2022-10-31","2022-11-01","2022-11-02","2022-11-03","2022-11-04","2022-11-05","2022-11-06","2022-11-07","2022-11-09","2022-11-10","2022-11-11","2022-11-12","2022-11-14","2022-11-15","2022-11-18","2022-11-19","2022-11-20","2022-11-22","2022-11-23","2022-11-24","2022-11-25","2022-11-26","2022-11-28","2022-11-29","2022-11-30","2022-12-02","2022-12-03","2022-12-04","2022-12-05","2022-12-06","2022-12-07","2022-12-08","2022-12-09","2022-12-10","2022-12-11","2022-12-12","2022-12-13","2022-12-14","2022-12-15","2022-12-16","2022-12-17","2022-12-19","2022-12-20","2022-12-21","2022-12-22","2022-12-23","2022-12-24","2022-12-25","2022-12-26","2022-12-27","2022-12-30","2023-01-01","2023-01-02","2023-01-03","2023-01-04","2023-01-05","2023-01-06","2023-01-08","2023-01-09","2023-01-10","2023-01-12","2023-01-13","2023-01-14","2023-01-16","2023-01-17","2023-01-18","2023-01-19","2023-01-21","2023-01-22","2023-01-24","2023-01-25","2023-01-26","2023-01-27","2023-01-29","2023-01-30","2023-01-31","2023-02-02","2023-02-03","2023-02-04","2023-02-05","2023-02-06","2023-02-07","2023-02-08","2023-02-09","2023-02-10","2023-02-12","2023-02-13","2023-02-14","2023-02-15","2023-02-16","2023-02-17","2023-02-18","2023-02-19","2023-02-20","2023-02-21","2023-02-22","2023-02-23","2023-02-25","2023-02-26","2023-02-27","2023-02-28","2023-03-01","2023-03-02","2023-03-04","2023-03-06","2023-03-08","2023-03-09","2023-03-10","2023-03-13","2023-03-14","2023-03-15","2023-03-16","2023-03-17","2023-03-18","2023-03-21","2023-03-23","2023-03-24","2023-03-25","2023-03-28","2023-03-29","2023-03-30","2023-03-31","2023-04-02","2023-04-03","2023-04-05","2023-04-06","2023-04-07","2023-04-08","2023-04-09","2023-04-11","2023-04-12","2023-04-13","2023-04-14","2023-04-16","2023-04-17","2023-04-19","2023-04-20","2023-04-21","2023-04-22","2023-04-23","2023-04-24","2023-04-25","2023-04-28","2023-04-29","2023-04-30","2023-05-01","2023-05-02","2023-05-03","2023-05-04","2023-05-05","2023-05-06","2023-05-08","2023-05-09","2023-05-11","2023-05-12","2023-05-13","2023-05-14","2023-05-16","2023-05-17","2023-05-18","2023-05-19","2023-05-20","2023-05-21","2023-05-22","2023-05-23","2023-05-24","2023-05-26","2023-05-27","2023-05-28","2023-05-29","2023-05-31","2023-06-01","2023-06-03","2023-06-04","2023-06-06","2023-06-07","2023-06-09","2023-06-10","2023-06-11","2023-06-12","2023-06-13","2023-06-14","2023-06-15","2023-06-17","2023-06-18","2023-06-19","2023-06-20","2023-06-21","2023-06-22","2023-06-23","2023-06-24","2023-06-25","2023-06-26","2023-06-27","2023-06-28","2023-06-30","2023-07-01","2023-07-02","2023-07-03","2023-07-04","2023-07-05","2023-07-06","2023-07-07","2023-07-08","2023-07-10","2023-07-11","2023-07-12","2023-07-13","2023-07-14","2023-07-15","2023-07-16","2023-07-17","2023-07-18","2023-07-19","2023-07-20","2023-07-22","2023-07-23","2023-07-24","2023-07-25","2023-07-26","2023-07-27","2023-07-28","2023-07-29","2023-07-30","2023-07-31","2023-08-01","2023-08-02","2023-08-03","2023-08-04","2023-08-05","2023-08-06","2023-08-07","2023-08-08","2023-08-09","2023-08-11","2023-08-12","2023-08-13","2023-08-14","2023-08-15","2023-08-16","2023-08-17","2023-08-18","2023-08-20","2023-08-21","2023-08-22","2023-08-23","2023-08-24","2023-08-25","2023-08-27","2023-08-28","2023-08-29","2023-09-02","2023-09-04","2023-09-05","2023-09-06","2023-09-07","2023-09-08","2023-09-09","2023-09-10","2023-09-11","2023-09-13","2023-09-15","2023-09-16","2023-09-18","2023-09-20","2023-09-21","2023-09-22","2023-09-23","2023-09-24","2023-09-25","2023-09-26","2023-09-27","2023-09-28","2023-09-29","2023-10-01","2023-10-03","2023-10-04","2023-10-05","2023-10-06","2023-10-07","2023-10-08","2023-10-09","2023-10-11","2023-10-12","2023-10-14","2023-10-15","2023-10-16","2023-10-17","2023-10-18","2023-10-19","2023-10-20","2023-10-21","2023-10-22","2023-10-23","2023-10-24","2023-10-25","2023-10-27","2023-10-28","2023-10-30","2023-10-31","2023-11-01","2023-11-02","2023-11-03","2023-11-04","2023-11-07","2023-11-08","2023-11-09","2023-11-10","2023-11-11","2023-11-12","2023-11-13","2023-11-14","2023-11-17","2023-11-18","2023-11-19","2023-11-20","2023-11-21","2023-11-22","2023-11-23","2023-11-24","2023-11-25","2023-11-26","2023-11-28","2023-11-29","2023-12-01","2023-12-02","2023-12-03","2023-12-04","2023-12-05","2023-12-06","2023-12-07","2023-12-08","2023-12-09","2023-12-10","2023-12-11","2023-12-12","2023-12-13","2023-12-14","2023-12-15","2023-12-16","2023-12-17","2023-12-18","2023-12-19","2023-12-20","2023-12-21","2023-12-22","2023-12-23","2023-12-24","2023-12-26","2023-12-27","2023-12-28","2023-12-29","2023-12-30","2024-01-01","2024-01-02","2024-01-03","2024-01-04","2024-01-05","2024-01-06","2024-01-07","2024-01-08","2024-01-09","2024-01-10","2024-01-11","2024-01-12","2024-01-13","2024-01-15","2024-01-16","2024-01-17","2024-01-18","2024-01-19","2024-01-20","2024-01-21","2024-01-22","2024-01-23","2024-01-24","2024-01-25","2024-01-26","2024-01-29","2024-01-30","2024-01-31","2024-02-01","2024-02-02","2024-02-03","2024-02-04","2024-02-05","2024-02-06","2024-02-07","2024-02-08","2024-02-09","2024-02-10","2024-02-11","2024-02-12","2024-02-13","2024-02-14","2024-02-15","2024-02-16","2024-02-17","2024-02-18","2024-02-19","2024-02-20","2024-02-21","2024-02-22","2024-02-23","2024-02-24","2024-02-25","2024-02-26","2024-02-28","2024-03-01","2024-03-02","2024-03-03","2024-03-04","2024-03-05","2024-03-06","2024-03-07","2024-03-08","2024-03-10","2024-03-11","2024-03-12","2024-03-13","2024-03-14","2024-03-15","2024-03-16","2024-03-17","2024-03-18","2024-03-19","2024-03-21","2024-03-22","2024-03-23","2024-03-24","2024-03-25","2024-03-26","2024-03-27","2024-03-29","2024-03-30","2024-03-31","2024-04-01","2024-04-02","2024-04-03","2024-04-05","2024-04-10","2024-04-11","2024-04-12","2024-04-13","2024-04-15","2024-04-16","2024-04-17","2024-04-18","2024-04-19","2024-04-20","2024-04-21","2024-04-22","2024-04-23","2024-04-24","2024-04-25","2024-04-26","2024-04-27","2024-04-28","2024-04-29","2024-04-30","2024-05-01","2024-05-02","2024-05-03","2024-05-05","2024-05-06","2024-05-07","2024-05-08","2024-05-09","2024-05-10","2024-05-11","2024-05-12","2024-05-14","2024-05-16","2024-05-17","2024-05-18","2024-05-19","2024-05-20","2024-05-22","2024-05-23","2024-05-24","2024-05-25","2024-05-26","2024-05-29","2024-05-31","2024-06-01","2024-06-02","2024-06-03","2024-06-04","2024-06-05","2024-06-06","2024-06-07","2024-06-08","2024-06-09","2024-06-10","2024-06-13","2024-06-14","2024-06-15","2024-06-16","2024-06-17","2024-06-18","2024-06-19","2024-06-20","2024-06-21","2024-06-22","2024-06-23","2024-06-24","2024-06-25","2024-06-26","2024-06-27","2024-06-28","2024-06-29","2024-06-30","2024-07-01","2024-07-02","2024-07-03","2024-07-04","2024-07-07","2024-07-08","2024-07-09","2024-07-10","2024-07-11","2024-07-12","2024-07-13","2024-07-14","2024-07-15","2024-07-16","2024-07-17","2024-07-19","2024-07-20","2024-07-21","2024-07-22","2024-07-23","2024-07-24","2024-07-25","2024-07-26","2024-07-27","2024-07-28","2024-07-29","2024-07-30","2024-08-01","2024-08-02","2024-08-03","2024-08-04","2024-08-06","2024-08-08","2024-08-09","2024-08-10","2024-08-11","2024-08-12","2024-08-13","2024-08-14","2024-08-15","2024-08-16","2024-08-18","2024-08-19","2024-08-20","2024-08-21","2024-08-22","2024-08-23","2024-08-24","2024-08-25","2024-08-26","2024-08-27","2024-08-28","2024-08-29","2024-08-30","2024-08-31","2024-09-01","2024-09-02","2024-09-03","2024-09-04","2024-09-05","2024-09-06","2024-09-07","2024-09-08","2024-09-09","2024-09-10","2024-09-11","2024-09-15","2024-09-16","2024-09-18","2024-09-19","2024-09-20","2024-09-21","2024-09-22","2024-09-23","2024-09-24","2024-09-26","2024-09-27","2024-09-28","2024-09-29","2024-09-30","2024-10-01","2024-10-02","2024-10-03","2024-10-04","2024-10-05","2024-10-06","2024-10-07","2024-10-08","2024-10-10","2024-10-11","2024-10-12","2024-10-13","2024-10-15","2024-10-16","2024-10-17","2024-10-18","2024-10-19","2024-10-20","2024-10-21","2024-10-22","2024-10-23","2024-10-24","2024-10-25","2024-10-26","2024-10-28","2024-10-29","2024-11-01","2024-11-03","2024-11-04","2024-11-05","2024-11-07","2024-11-08","2024-11-09","2024-11-11","2024-11-12","2024-11-13","2024-11-15","2024-11-16","2024-11-17","2024-11-19","2024-11-20","2024-11-21","2024-11-22","2024-11-24","2024-11-25","2024-11-26","2024-11-27","2024-11-28","2024-11-29","2024-11-30","2024-12-01","2024-12-03","2024-12-06","2024-12-07","2024-12-08","2024-12-09","2024-12-10","2024-12-12","2024-12-13","2024-12-14","2024-12-16","2024-12-17","2024-12-19","2024-12-20","2024-12-21","2024-12-22","2024-12-23","2024-12-25","2024-12-26","2024-12-27","2024-12-28","2024-12-29","2024-12-30","2024-12-31"],"sales":[35233.13,66809.12,25107.93,278973.51,12371.37,39851.3,29164.73,744001.25,59173.62,786755.61,71375.95,60678.02,44407.78,452.74,247339.38,120432.96,94639.49,38873.3,148042.05,97727.33,52257.92,31589.01,23549.55,11591.21,14852.08,7874.48,67747.57,25019.21,685420.97,119057.13,17124.02,12919.85,1307.8,32926.14,73771.85,5584.63,376131.57,10487.03,61052.67,212762.72,45195.33,47905.53,272524.69,31839.68,542075.69,46966.7,147562.57,31513.44,36160.21,13435.08,43692.71,34712.54,130706.85,60729.98,52474.64,65471.59,11796.4,19741.75,289616.18,58158.49,5362.63,12092.46,13613.58,106395.0,54112.12,315234.04,195438.11,153005.08,37410.31,332809.68,63533.77,15351.9,49069.79,41629.72,394822.93,22975.61,4241.09,93044.22,175774.01,145962.99,147011.88,51916.42,30066.18,454167.43,108619.36,234645.93,22046.64,189886.39,31122.86,586752.64,66068.77,19057.56,32549.94,231058.58,310071.57,76074.91,53331.42,159300.93,70222.12,199492.61,9350.66,4945.09,80097.79,225843.83,24216.65,10070.49,162110.05,633951.24,22154.92,146529.61,15544.26,159788.47,64984.64,653485.58,739949.09,2133.28,36545.32,193967.94,181969.21,157838.93,313057.14,3843.22,41742.49,118435.13,18648.18,2451.09,56882.29,56664.91,328109.75,12321.82,41091.02,972098.97,15887.29,106281.05,53429.58,62610.76,31143.49,41973.46,33215.89,262789.92,33024.9,306584.5,3855.9,75312.66,62770.86,15374.8,9928.72,116104.16,471007.46,490717.98,6263.92,85112.65,34896.81,23524.61,70249.26,9512.22,10437.49,8618.2,8592.16,17290.1,213036.03,327885.24,20843.29,47339.5,212180.63,379986.91,3076.22,14660.46,390.68,4511.29,715833.27,90615.11,35836.15,500353.45,35615.51,4658.46,98212.34,7610.58,57023.27,346011.01,350301.81,548040.42,15506.61,2924.68,141234.85,375791.21,5879.58,27660.36,2774.7,49067.87,28120.56,598520.29,80985.33,72004.95,81208.46,60398.33,564.62,101258.26,138227.35,66631.4,2670.3,1042.27,507805.85,473.35,10541.01,141487.58,14730.59,11167.95,2968.0,80132.42,76588.35,62765.11,4270.08,510064.74,97770.14,713844.67,498911.41,24136.02,512283.72,171786.32,3153.87,8819.09,26294.37,6114.62,49299.65,52705.33,311100.83,632531.88,193975.47,108866.37,5866.57,449173.37,23959.34,29730.17,295067.12,4849.07,1092574.99,128622.47,65307.57,32287.46,199926.55,26067.86,11450.91,17804.42,27170.17,24007.59,52812.21,521587.58,269464.89,27887.39,302667.11,28348.46,6912.38,34760.69,3603.88,34348.38,137394.06,13998.37,22835.55,21240.52,121257.09,284284.94,19968.46,72335.41,588676.27,1225.4,1252.65,106373.0,103469.01,185839.55,21798.14,42293.66,360558.59,82459.35,151939.67,47720.35,292964.39,565725.85,5277.4,127915.06,1618.45,23071.73,154107.79,30303.09,15173.2,46581.96,3854.49,107989.66,124983.97,154854.45,73848.92,43058.67,53129.13,178363.59,495319.5,21087.06,17872.33,31902.98,237388.77,23892.25,154560.5,510.09,10751.97,402689.13,26143.24,45252.23,1733.62,123546.39,38063.6,245182.89,109348.73,335953.01,20053.71,11045.25,51937.57,6327.58,2173.76,3584.16,520264.77,53421.55,4564.17,7220.06,27559.27,70695.38,47144.79,845.87,12904.83,234.8,768389.66,998.56,241.86,60591.48,84292.26,54585.78,6950.64,4558.58,367246.09,27764.83,286519.97,28622.04,379367.69,2280.8,93943.39,20196.58,13714.54,10285.61,16063.26,22718.77,3969.61,45240.63,5938.08,1654.03,331108.56,4643.28,8476.5,50367.31,244312.95,106116.8,89268.09,169175.05,10340.21,387734.0,71669.96,17122.73,17815.95,66697.12,1794.74,8621.03,255351.6,482023.2,58166.01,72228.18,83797.94,137309.54,4923.68,344393.17,5104.49,96484.71,464555.17,111046.9,126194.25,8036.75,41970.86,138427.24,23325.6,5691.52,65561.05,39695.59,144624.25,557706.37,196315.27,74351.91,58282.71,69619.08,17356.48,24259.86,61988.39,964306.55,41539.0,66881.07,4189.8,40265.58,100882.24,25707.87,16367.21,33862.37,44133.75,2245.17,161356.79,22837.56,577169.69,27987.78,150175.2,63979.26,786.45,17267.5,96484.75,25737.05,13312.06,74310.18,176223.63,2606.51,81746.22,2362.84,8739.35,2786.77,18710.69,84082.83,91033.93,27273.52,530691.83,37744.51,32230.26,11802.19,74595.5,7844.82,22732.4,359187.78,64238.59,90216.43,36494.43,101644.33,159230.41,139464.78,96622.73,90349.07,6636.84,47240.0,2922.49,31721.93,52928.89,46354.63,65286.79,36988.11,52518.97,1825.18,103987.13,4571.49,46048.8,14346.76,32930.82,19270.19,1986.48,87132.1,23743.32,218.72,405898.5,43912.6,23760.23,60898.45,20064.93,32863.67,127208.05,5512.28,16073.39,32631.26,286881.55,49533.4,136355.84,25019.22,27606.97,84899.58,16078.34,56422.03,97965.91,2694.55,109591.23,85479.95,197101.89,35736.46,45415.19,5069.81,14685.81,39772.08,535312.29,18967.73,158477.77,21875.93,244571.5,294167.39,87979.4,111611.59,240601.92,6194.17,686498.68,582267.63,858368.1,72797.22,389140.84,15009.0,19216.22,37362.09,13637.89,203764.02,91917.78,54151.09,151925.91,590561.54,44678.09,217128.86,105776.02,22358.42,14241.86,134101.39,717405.87,13898.39,3253.88,248741.16,7101.15,10648.91,540675.77,110000.03,110668.51,87286.8,92401.36,22047.26,160777.16,22002.79,14920.95,10263.79,406449.24,4443.52,11999.09,144023.71,8964.22,10406.65,37218.87,114717.4,63648.68,153966.12,64770.59,366833.74,247145.2,490784.72,528172.73,7366.2,305651.13,91111.66,66331.23,5674.05,625665.44,8440.84,208147.11,229307.52,301887.53,8074.09,8098.51,20773.15,12129.52,2733.83,4122.45,46165.08,68091.96,6994.84,10362.21,54561.01,311158.14,4425.11,96974.9,134242.06,147504.2,419.44,33913.2,92232.75,36557.77,14478.49,15715.93,3971.14,120746.09,18511.28,7916.08,148549.77,494147.12,100905.39,348241.82,489350.66,300085.83,2168.79,31682.35,309381.51,294500.38,25400.14,216616.0,66670.92,177730.28,89476.07,134729.42,55040.3,146910.31,176665.12,71651.55,12074.48,40812.56,25316.85,115143.79,3152.32,27317.5,17088.22,139408.29,360311.89,183507.17,77628.12,92909.55,34636.1,467085.4,5582.92,17379.44,596409.47,11683.19,216659.51,114336.88,208189.24,57211.56,24033.14,81162.19,466898.5,34406.61,63180.95,5939.62,13657.99,205904.39,33467.77,145477.58,714173.1,40034.14,111501.9,37602.25,66751.92,101062.09,79030.59,169920.93,196890.68,16132.96,69198.17,120113.02,228478.12,37580.91,92914.68,261091.92,25892.55,300876.51,9265.03,8548.65,126401.46,575631.06,18298.71,145589.87,4857.25,9666.34,15971.81,101583.18,434068.95,79670.53,15309.41,39769.96,2840.33,535512.37,2508.21,25230.14,1813.05,79672.9,55004.93,9231.23,126705.78,261628.55,20777.35,22369.33,6392.51,7555.24,8104.47,1841.98,40025.56,18304.52,107705.49,155100.79,584473.0,439174.38,28305.64,5846.68,68223.4,2077.39,421823.97,783052.99,255941.82,20432.62,124160.01,35787.57,568463.01,129939.57,27252.05,514835.17,10930.28,74522.8,3518.3,27445.4,614.71,26200.45,286292.96,275322.6,4833.57,35274.52,1819.83,220364.5,27058.61,19431.77,72113.52,135400.33,91289.7,71707.43,26514.23,55017.5,4442.5,5995.51,9324.11,6772.81,20958.9,3594.27,29072.28,14824.82,583549.09,104392.4,118470.98,202485.77,26795.34,25988.35,170856.76,100624.79,155805.08,55833.61,56150.87,12297.98,1876.54,3827.65,35243.46,322218.75,27602.89,32377.8,157790.89,58236.24,125600.57,68609.56,41961.94,111031.2,68244.82,161899.04,26535.29,82420.35,6031.42,107318.82,10672.23,10190.54,142249.6,13815.68,512653.48,170684.38,3443.58,185547.69,172336.6,13810.48,32291.13,5897.71,25426.97,32596.35,89560.33,62136.03,72108.12,14583.54,14149.68,39641.7,23439.33,26082.78,25185.33,14507.66,119393.32,19536.07,7425.69,38422.98,3132.1,47604.17,3060.68,19126.41,8704.63,60959.62,158391.11,70051.55,11858.68,4753.87,37823.17,4242.82,3755.47,26203.89,21921.93,36423.1,31409.92,1303.74,104347.78,24650.83,295218.19,97980.62,38763.2,122231.83,865856.16,48117.89,3820.7,88650.13,143587.44,17041.74,80816.03,17716.07,1089.46,131056.14,142625.45,8330.69,130124.09,32188.3,339502.33,17828.64,36233.94,94723.73,132251.97,63732.91,204463.14,60464.03,49740.13,190255.4,240083.88,49790.24,134515.84,67862.94,38777.49,3521.85,28192.03,523188.84,50984.91,33346.96,5743.26,2860.82,24994.97,32291.45,538897.47,29335.63,1980.4,53420.01,98411.91,79717.06,40520.28,92506.51,26687.86,14883.35,53755.86,10425.28,548151.1,6888.14,318494.84,19913.37,131295.44,2059.94,45690.39,268683.15,78046.47,10924.31,26209.66,49935.76,51233.55,28011.04,143877.63,27856.41,4630.39,59807.18,79457.18,55932.06,74891.39,10403.31,8246.43,628853.27,23677.1,361316.69,86776.34,305342.48,38773.09,233075.02,3876.21,21818.44,435906.44,1745.5,6218.23,59972.57,156773.25,4770.65,139654.55,946.43],"profit":[11031.81,26790.38,5824.21,91658.77,6262.05,18591.27,12780.05,189343.1,28640.95,258528.99,21578.78,16934.23,17507.78,-182.32,25646.77,48487.02,29532.05,15224.41,54452.25,34112.25,25190.32,10756.03,9857.95,1611.1,3797.15,3242.43,29527.06,5443.63,161881.43,17231.95,8748.14,6237.17,817.38,10051.46,24817.8,2918.31,72461.64,2585.84,21235.71,79065.01,14507.14,19081.52,35722.26,15299.59,169872.32,3150.73,48382.54,16507.04,13839.09,7753.8,12923.19,12637.64,19404.82,26244.83,15886.81,27163.74,6624.08,4230.37,73236.28,27879.01,2046.68,5504.15,5579.38,44951.78,18177.25,95531.29,50313.34,40037.36,13483.91,92853.73,25006.31,5835.94,24650.21,22707.12,54468.27,7101.42,1851.75,35007.67,42921.56,65080.6,32288.0,9525.53,15955.68,127156.27,25225.85,83568.78,7785.1,55727.53,15276.27,110016.12,20483.31,7418.96,11824.56,104090.07,75003.8,30201.13,22282.14,49464.17,13952.86,79303.2,1994.89,2532.85,28833.54,80255.83,3751.87,5158.06,46195.05,188641.45,11318.27,43583.67,7825.99,65205.35,18703.84,59473.99,146162.78,1323.17,13613.34,57709.13,73984.57,61429.27,76061.26,1982.22,11567.19,33838.61,7172.38,741.34,5763.85,14201.31,70952.16,5636.56,14230.52,186807.81,3580.24,33308.56,14730.12,-347.5,14415.67,12023.16,8190.22,63772.98,16074.73,69621.57,868.23,29092.93,23272.56,2939.3,5748.21,31171.69,102096.45,115444.39,3208.35,11201.55,11772.42,8347.44,28066.1,3781.96,5746.48,4469.87,4773.42,5227.24,82191.87,97263.63,9026.41,22491.72,54471.61,14145.85,1473.49,5213.61,176.06,1809.11,135801.19,33329.69,11799.71,141639.48,10882.52,1517.93,41127.53,2043.94,9503.88,112788.36,37891.81,158304.58,6020.1,131.22,47458.68,50844.81,3740.58,13515.86,1849.8,17086.0,12269.28,156922.41,25768.06,28453.51,13534.74,20756.69,360.54,44084.77,51107.31,24974.76,982.18,405.33,107908.11,-354.61,1905.96,42974.89,4123.13,5544.52,713.82,34602.64,28244.64,19023.08,2260.63,148225.08,28479.7,239896.63,87925.95,6479.55,133437.17,42557.15,2013.92,2286.43,10929.58,2930.98,20408.01,6787.46,119143.98,141408.85,34375.4,30533.5,3149.64,127653.87,9323.19,16229.8,78960.5,2072.4,282668.32,14029.58,32323.95,9634.83,47413.96,9125.13,5517.34,7089.87,10477.84,12898.14,22435.6,140176.24,77238.88,7538.69,95520.53,13075.49,2155.26,16417.09,2309.1,13206.81,44224.75,4971.65,7440.96,8746.09,30100.41,48661.5,10778.13,21423.69,142417.19,426.23,504.8,33906.69,35396.33,20077.94,12330.5,21652.61,123312.96,22784.82,50656.69,9672.28,101106.22,59527.45,1840.88,47205.92,1033.47,4614.35,33191.63,17934.48,7341.62,14270.26,1510.54,47383.15,45804.68,68576.88,28428.77,15806.34,20725.89,38033.8,154796.19,8577.68,5736.8,7975.74,63293.88,12190.55,57969.61,311.35,4769.45,62756.74,7903.77,16746.34,646.24,22552.38,15007.12,75803.73,18426.27,16587.9,4046.81,4853.1,18065.24,3721.52,1152.58,2402.57,175311.2,16835.72,2147.85,3469.38,15955.37,12528.3,25573.69,550.8,6452.42,76.65,123457.58,487.93,63.35,25128.0,29031.03,2951.76,2918.66,2576.55,76869.74,5093.09,8552.83,13028.25,84068.23,997.85,24028.73,8393.38,4269.89,5575.22,6500.31,8056.15,1649.71,18441.55,3729.83,194.59,107320.78,745.42,3463.51,14050.67,85866.23,42913.5,8605.75,57328.34,5938.18,101568.66,27577.96,3713.37,6308.9,8545.34,802.06,3722.72,38133.15,132203.57,22924.64,32522.08,27171.47,49122.39,1984.17,7115.86,2496.61,20675.29,128164.09,38137.32,33651.8,3496.66,11790.5,33031.67,11500.03,3557.2,23706.8,18225.36,53254.48,154859.84,44499.89,22041.95,29031.61,28439.07,7343.12,10040.36,20604.72,321357.2,8052.69,26430.51,1958.27,11157.93,25352.29,7799.04,8361.51,12541.07,17607.98,1158.8,55459.95,3879.53,162421.66,3650.58,55616.19,27371.42,508.88,6608.55,32067.98,7353.44,6017.78,18266.99,59405.42,1485.43,36525.45,1046.52,4199.43,1171.25,7332.57,31940.79,28251.91,14876.46,34489.51,17389.33,14852.45,3755.25,15532.53,2061.59,9945.42,105792.57,25072.51,30762.93,6904.35,33076.19,23618.89,39854.01,37061.68,24213.53,3081.39,23620.0,1840.09,15412.98,23017.1,4214.06,14024.56,14225.15,20881.04,-143.41,45385.86,2329.2,19992.34,5399.71,15256.34,7226.32,1316.88,37544.74,11377.01,-185.04,123261.41,15261.27,11503.71,26871.77,8599.25,6667.99,38229.52,3285.1,6966.21,9323.22,39495.38,13899.57,9485.44,9111.51,14460.79,23138.32,5024.48,22110.49,25692.55,1208.02,36230.33,19492.94,43123.36,13166.06,11089.76,2453.37,6956.44,20788.05,148777.2,9054.28,37384.13,5162.87,84680.34,51100.09,30644.63,27354.1,68883.68,3164.36,230033.78,111425.41,282512.76,23150.57,82352.06,4941.99,9790.69,19475.99,4994.15,71952.62,32554.58,27392.42,34278.73,126532.68,12356.19,74569.51,36542.59,10097.85,2397.14,44063.23,216551.13,6452.82,1541.31,26982.89,2323.7,5440.2,131192.72,28161.27,30991.83,14547.8,27155.28,10627.47,57279.28,5937.81,7682.12,5489.93,68218.34,1889.77,5616.6,46640.16,4052.62,1486.67,16486.4,40941.85,25465.06,37047.81,36339.75,110061.97,58698.33,114124.73,138470.38,3318.84,66077.59,32467.0,19594.69,3954.64,168718.77,5221.16,27752.95,65798.44,41458.39,3588.49,2099.61,9839.91,4607.99,1313.66,2159.38,23082.54,15016.07,3244.15,3095.05,20356.75,107204.21,1285.91,38347.88,45447.5,43536.34,274.81,19602.77,37352.12,12621.14,4258.38,4490.27,2552.87,49339.09,10866.4,2979.4,32046.91,139943.68,19290.23,108191.68,118773.21,39768.85,846.36,3032.44,68027.92,79415.83,10722.44,69948.91,22745.25,74036.4,30238.78,47480.88,31424.97,46909.15,16360.87,25538.5,5606.01,8330.29,7233.39,39544.33,2105.78,12506.73,8094.42,39613.93,112677.63,49631.18,21103.13,38144.58,12714.52,105200.04,2519.12,7666.65,166563.22,6249.15,75253.6,30596.82,84610.04,10138.75,9788.72,29901.86,102204.93,10664.4,19425.52,2556.29,3151.85,60428.46,16030.43,64518.42,191878.94,15733.83,30532.34,15313.43,17139.0,33755.02,32775.67,30168.84,72303.6,6049.86,30024.65,48114.88,68197.13,16971.48,33552.07,36027.8,8778.23,29251.88,4117.79,3808.41,45441.62,143469.51,4611.98,47639.39,1094.59,4778.86,4140.84,38077.32,125134.36,28423.33,5039.81,12022.2,710.08,146610.16,1164.53,13630.08,358.35,24837.38,23025.32,5913.56,27916.41,32372.77,9305.01,12308.54,3114.3,4572.91,3863.76,450.21,18553.93,7945.58,40389.56,54512.14,110967.6,130187.03,9422.26,2237.62,21326.87,744.51,102903.25,147885.85,89579.64,7085.37,51338.4,16028.15,137283.02,56892.59,13793.33,132695.56,4167.09,29357.21,1719.17,5246.92,387.04,13261.96,89874.16,77966.69,2354.82,9744.75,973.4,23678.47,14851.44,7028.51,14261.61,33439.93,33593.02,31418.94,10060.36,25438.2,2460.06,1139.42,3809.28,3530.51,8584.35,1569.1,13838.29,4360.24,138032.68,33588.43,31784.9,56979.66,5727.56,11864.25,30702.82,36493.22,32301.05,19362.54,18296.35,1756.86,829.52,1269.92,13216.3,91977.11,11739.16,7412.93,56841.8,4801.62,42682.07,20292.97,11989.31,42975.37,20127.22,62680.21,11926.04,23509.63,2468.87,45124.52,4199.9,4311.38,40333.63,3947.34,177194.48,66694.72,1946.37,53013.63,54753.6,6180.83,13601.09,2397.8,6856.71,4774.04,25900.34,18627.15,4180.18,4821.74,6914.61,10378.09,12785.09,8754.06,13192.49,7411.52,21355.81,7696.03,4455.41,12105.87,2013.49,12829.53,1360.3,6865.89,4096.3,18558.19,35826.56,14895.95,5006.15,3283.6,13487.05,1763.25,2430.01,9130.52,9432.82,7052.6,10520.45,-317.43,29984.19,10950.23,89051.89,45229.29,16005.75,31196.65,276746.5,20550.35,1796.15,30065.09,34483.34,5858.34,27530.74,7459.39,537.84,40632.35,38460.8,3542.2,25036.75,14682.03,138472.35,5881.61,12369.07,29406.93,48724.41,24251.42,44341.41,26778.61,11250.74,86247.25,105835.63,23251.55,47875.45,27620.95,18131.18,1844.78,-364.01,149984.12,19198.84,15558.99,3155.93,749.41,8700.03,11231.81,157336.61,9844.32,724.38,21542.15,29731.57,22354.03,4767.09,28877.51,8286.32,5157.16,15427.81,5638.88,180934.27,1777.49,93028.49,10091.48,47260.56,1018.4,20034.69,105485.68,27533.97,6324.6,9331.2,23790.71,7415.39,8593.79,40376.38,14923.48,1502.9,24803.85,37066.25,18868.65,27540.5,5547.24,5497.62,109861.96,6801.69,43803.93,33956.14,29380.44,15965.39,52997.62,2076.38,11043.9,102566.23,54.96,2804.92,9995.43,45437.42,2087.16,37659.66,577.69],"orders":[2,3,2,2,1,2,1,3,5,3,1,2,4,1,3,3,4,2,1,3,4,3,1,1,2,1,2,2,2,1,1,1,1,4,3,1,2,1,1,3,1,4,3,1,4,1,2,1,1,2,1,2,2,3,2,1,2,1,1,2,1,2,2,3,4,4,2,2,2,3,1,1,2,1,4,2,1,4,1,2,2,2,4,2,3,2,2,1,2,1,3,2,3,3,3,3,2,3,2,2,2,1,4,4,1,1,3,2,1,4,3,5,3,4,1,1,4,1,4,2,7,1,1,1,1,2,3,3,3,2,2,3,1,4,3,1,3,3,1,2,2,2,1,4,2,1,1,4,4,2,1,3,1,1,4,1,1,3,1,1,5,3,2,2,3,3,2,2,1,2,3,1,1,3,1,1,4,1,1,3,1,3,2,1,4,2,2,1,1,3,3,2,1,2,1,2,1,2,2,2,1,1,3,1,2,2,2,2,1,1,2,2,1,5,1,4,3,2,3,4,1,1,4,2,2,2,8,2,1,3,2,7,2,2,2,2,3,2,1,2,3,2,3,2,3,2,2,2,3,2,2,2,2,2,2,2,5,2,2,1,4,3,2,2,4,1,1,2,4,1,1,4,2,1,2,2,4,3,1,4,1,1,2,1,2,2,1,4,3,1,3,1,3,4,2,3,1,1,3,3,2,1,2,1,1,1,1,2,2,4,3,4,2,2,1,2,2,1,3,2,1,1,1,1,2,1,1,1,2,1,1,5,2,1,2,2,2,2,1,3,2,1,2,1,1,4,3,1,1,3,1,1,3,1,1,2,3,2,2,3,2,3,3,1,4,1,2,1,2,3,2,3,2,3,1,2,2,1,2,1,1,2,2,3,1,1,4,3,2,2,2,4,2,3,1,3,2,6,3,4,2,1,2,2,1,2,2,1,4,3,6,1,4,2,1,1,2,1,1,1,2,1,2,1,1,1,1,2,1,1,4,2,2,1,2,2,1,2,3,3,1,2,3,2,3,4,1,1,1,3,2,1,2,2,1,1,4,2,2,2,2,1,1,2,1,1,2,3,2,2,1,1,2,1,2,1,3,2,3,3,1,2,1,4,3,1,3,3,4,1,1,1,1,3,5,4,5,3,5,2,4,4,2,1,5,4,2,2,2,1,2,1,1,6,2,3,2,3,3,1,3,3,2,3,3,1,1,2,3,1,4,6,3,1,2,3,2,2,2,1,3,1,1,3,2,1,3,5,1,3,2,2,5,5,2,1,2,2,4,1,1,2,1,4,2,1,1,1,2,1,1,1,2,2,3,3,3,1,3,2,2,1,1,3,1,1,1,1,2,3,2,2,3,2,2,1,1,1,1,2,1,2,1,3,3,2,3,3,2,2,2,1,2,1,1,2,3,1,2,3,3,2,3,1,4,1,3,2,1,5,3,2,1,4,1,3,3,3,1,1,1,2,2,3,2,1,1,1,4,4,2,4,1,2,3,4,2,2,4,2,1,1,1,2,2,1,6,1,1,1,3,5,3,2,2,1,5,1,1,1,4,1,2,2,3,3,3,1,1,1,1,4,2,1,1,3,2,2,1,3,2,4,2,1,2,4,2,5,2,3,2,3,4,1,1,1,1,3,4,1,1,1,1,2,1,2,2,5,4,2,1,1,1,1,1,1,2,3,1,2,3,1,4,1,1,2,2,1,3,1,1,1,1,1,4,1,2,3,3,4,1,2,4,4,4,2,2,1,3,2,1,3,1,2,2,1,1,3,3,4,2,1,1,2,2,1,2,3,4,1,2,2,1,4,1,1,1,1,2,1,1,1,3,1,3,2,1,3,1,1,2,2,2,2,1,2,2,2,3,6,2,2,1,2,3,3,2,1,1,1,1,1,2,3,3,3,1,3,2,1,2,1,2,1,2,4,2,2,5,3,1,1,2,3,4,2,1,1,1,5,4,1,2,4,2,1,3,2,2,2,2,3,1,1,2,3,1,2,5,3,1,2,2,1,3,3,2,1,3,3,1,2,4,1,4,2,4,3,3,1,3,2,1,1,2,2,1,3,1,1,1],"returns":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,1,1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,2,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,2,1,0,0,1,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,2,0,0,0,0,2,0,0,1,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,2,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,0,0,1,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"return_rate":7.676455435342606}},"py_deltas":{"2022":null,"2023":{"py":2022,"sales":{"prev":39412884.47,"delta_pct":-14.10067937105746},"profit":{"prev":10745243.85,"delta_pct":-13.97386565591994},"orders":{"prev":655,"delta_pct":-3.969465648854962},"returns":{"prev":46,"delta_pct":2.1739130434782608}},"2024":{"py":2023,"sales":{"prev":33855400.0,"delta_pct":-2.739551297577357},"profit":{"prev":9243717.91,"delta_pct":3.8180151475435804},"orders":{"prev":629,"delta_pct":4.451510333863275},"returns":{"prev":47,"delta_pct":19.148936170212767}}}}</script>
+<script>
+"use strict";
+
+const DATA = JSON.parse(document.getElementById("dataset").textContent);
+const STATE = { year: DATA.meta.years[DATA.meta.years.length - 1].toString(),
+                metric: "sales" };
+
+const METRIC_META = {
+  sales:   { name: "Sales",        fmt: fmtINRk,  donut: false },
+  profit:  { name: "Profit",       fmt: fmtINRk,  donut: false },
+  orders:  { name: "Orders",       fmt: fmtInt,   donut: false },
+  returns: { name: "Return Orders",fmt: fmtInt,   donut: true  },
+};
+
+// ============================================================
+// Formatters — Indian numbering, but compact k/L/Cr style
+// ============================================================
+function fmtINRk(v) {
+  if (v == null || isNaN(v)) return "—";
+  const a = Math.abs(v);
+  if (a >= 1e7) return "₹" + (v / 1e7).toFixed(1) + "Cr";
+  if (a >= 1e5) return "₹" + (v / 1e5).toFixed(1) + "L";
+  if (a >= 1e3) return "₹" + (v / 1e3).toFixed(1) + "k";
+  return "₹" + Math.round(v);
+}
+function fmtInt(v) { return v == null || isNaN(v) ? "—" : Math.round(v).toLocaleString("en-IN"); }
+function fmtPct(v, d=1) { return (v >= 0 ? "" : "") + v.toFixed(d) + "%"; }
+function fmtAbsINRk(v) {
+  const sign = v < 0 ? "-" : "";
+  return sign + fmtINRk(Math.abs(v)).replace("-", "");
+}
+
+// ============================================================
+// SVG helpers
+// ============================================================
+const NS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs = {}, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] != null) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+const tt = document.getElementById("tooltip");
+function tip(html, x, y) {
+  tt.innerHTML = html; tt.classList.add("show"); tt.setAttribute("aria-hidden", "false");
+  const pad = 12; const r = tt.getBoundingClientRect();
+  let px = x + pad, py = y + pad;
+  if (px + r.width > innerWidth - 8) px = x - r.width - pad;
+  if (py + r.height > innerHeight - 8) py = y - r.height - pad;
+  tt.style.left = px + "px"; tt.style.top = py + "px";
+}
+function hideTip() { tt.classList.remove("show"); tt.setAttribute("aria-hidden", "true"); }
+
+// ============================================================
+// YEAR TABS
+// ============================================================
+function renderYearTabs() {
+  const wrap = document.getElementById("year-tabs");
+  wrap.innerHTML = "";
+  DATA.meta.years.forEach(y => {
+    const b = document.createElement("button");
+    b.className = "year-tab" + (String(y) === STATE.year ? " active" : "");
+    b.textContent = y;
+    b.dataset.year = y;
+    b.addEventListener("click", () => {
+      STATE.year = String(y);
+      renderAll();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+// ============================================================
+// KPI CARDS
+// ============================================================
+function renderKPIs() {
+  const row = document.getElementById("kpi-row");
+  row.innerHTML = "";
+  const yd = DATA.years[STATE.year];
+  const py = DATA.py_deltas[STATE.year];
+
+  ["sales", "profit", "orders", "returns"].forEach(metric => {
+    const meta = METRIC_META[metric];
+    const card = document.createElement("div");
+    card.className = "kpi-card";
+    card.dataset.metric = metric;
+    const val = yd.kpi[metric];
+
+    // Compare line
+    let cmpHTML = "";
+    if (py && py[metric]) {
+      const prev = py[metric].prev;
+      const dpct = py[metric].delta_pct;
+      const dir = dpct >= 0 ? "up" : "down";
+      const arrow = dpct >= 0 ? "▲" : "▼";
+      const pyLabelMap = { sales: "PY Sales", profit: "PY Profit", orders: "PY Orders", returns: "PY Returns" };
+      cmpHTML = `
+        <p class="kpi-compare">
+          <span class="py-label">${pyLabelMap[metric]}:</span>
+          <span class="py-val">${meta.fmt(prev)}</span>
+          <span class="sep">|</span>
+          <span class="delta ${dir}">
+            <span class="arrow">${arrow}</span>${dpct >= 0 ? "+" : ""}${dpct.toFixed(1)}%
+          </span>
+        </p>`;
+    } else {
+      cmpHTML = `<p class="kpi-compare"><span class="py-label">No PY data available</span></p>`;
+    }
+
+    card.innerHTML = `
+      <p class="kpi-name">${meta.name}</p>
+      <div class="kpi-value">${meta.fmt(val)}</div>
+      ${cmpHTML}
+      <div class="kpi-mini">
+        ${metric === "returns" ? renderDonutHTML(yd) : `
+          <svg class="kpi-mini-bar"></svg>
+          <p class="kpi-by-label">${meta.name} by <strong>Weekday</strong></p>
+          <div class="kpi-bubble-row"></div>
+        `}
+      </div>
+    `;
+    row.appendChild(card);
+
+    if (metric === "returns") {
+      drawDonut(card.querySelector(".donut"), yd);
+    } else {
+      drawMiniBar(card.querySelector(".kpi-mini-bar"), yd.month[metric], DATA.meta.month_names, meta);
+      drawBubbles(card.querySelector(".kpi-bubble-row"), yd.weekday[metric], DATA.meta.weekday_names, meta);
+    }
+  });
+}
+
+function renderDonutHTML(yd) {
+  const rate = yd.return_rate;
+  return `
+    <div class="donut-wrap">
+      <div class="donut">
+        <svg viewBox="0 0 100 100"></svg>
+        <div class="donut-text">
+          <div class="donut-label">Returned</div>
+          <div class="donut-val">${rate.toFixed(1)}%</div>
+        </div>
+      </div>
+      <div class="donut-legend">
+        <span><span class="lg-dot"></span>Orders</span>
+        <span><span class="lg-dot alt"></span>Returned</span>
+      </div>
+    </div>
+  `;
+}
+function drawDonut(donutEl, yd) {
+  const svg = donutEl.querySelector("svg");
+  const rate = yd.return_rate;
+  const cx = 50, cy = 50, r = 40, sw = 8;
+  // background ring
+  svgEl("circle", { cx, cy, r, fill: "none", stroke: "var(--donut-track)", "stroke-width": sw }, svg);
+  // arc for returned %
+  const circ = 2 * Math.PI * r;
+  const dash = (rate / 100) * circ;
+  svgEl("circle", {
+    cx, cy, r, fill: "none", stroke: "var(--primary)", "stroke-width": sw,
+    "stroke-dasharray": `${dash} ${circ - dash}`,
+    "stroke-dashoffset": circ * 0.25,
+    "stroke-linecap": "round",
+    transform: `rotate(-90 ${cx} ${cy})`,
+  }, svg);
+}
+function drawMiniBar(svg, vals, labels, meta) {
+  clear(svg);
+  const W = 220, H = 70;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  const pad = { l: 6, r: 6, t: 6, b: 10 };
+  const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  const max = Math.max(...vals, 1);
+  const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+  const bw = innerW / vals.length * 0.65;
+  const gap = innerW / vals.length * 0.35;
+  // baseline
+  svgEl("line", { x1: pad.l, y1: pad.t + innerH, x2: pad.l + innerW, y2: pad.t + innerH,
+    stroke: "var(--text-soft)", "stroke-width": 0.7 }, svg);
+  // avg ref line
+  const avgY = pad.t + innerH - (avg / max) * innerH;
+  svgEl("line", { x1: pad.l, y1: avgY, x2: pad.l + innerW, y2: avgY, class: "ref-line" }, svg);
+
+  vals.forEach((v, i) => {
+    const x = pad.l + i * (bw + gap) + gap / 2;
+    const h = (v / max) * innerH;
+    const y = pad.t + innerH - h;
+    const rect = svgEl("rect", { class: "mini-bar", x, y, width: bw, height: h, rx: 1 }, svg);
+    rect.addEventListener("mousemove", (e) => {
+      tip(`<div class="tt-label">${labels[i]}</div>
+           <div class="tt-row"><span>${meta.name}</span><span>${meta.fmt(v)}</span></div>`,
+           e.clientX, e.clientY);
+    });
+    rect.addEventListener("mouseleave", hideTip);
+  });
+}
+function drawBubbles(container, vals, labels, meta) {
+  container.innerHTML = "";
+  const max = Math.max(...vals, 1);
+  vals.forEach((v, i) => {
+    const sz = 6 + (v / max) * 18; // 6-24 px
+    const b = document.createElement("div");
+    b.className = "kpi-bubble";
+    b.style.width = b.style.height = sz + "px";
+    b.style.opacity = (0.55 + (v / max) * 0.45).toFixed(2);
+    b.title = `${labels[i]}: ${meta.fmt(v)}`;
+    b.addEventListener("mousemove", (e) => {
+      tip(`<div class="tt-label">${labels[i]}</div>
+           <div class="tt-row"><span>${meta.name}</span><span>${meta.fmt(v)}</span></div>`,
+           e.clientX, e.clientY);
+    });
+    b.addEventListener("mouseleave", hideTip);
+    container.appendChild(b);
+  });
+}
+
+// ============================================================
+// TIME CHART — area (with daily series)
+// ============================================================
+function renderTimeChart() {
+  const svg = document.getElementById("time-chart");
+  clear(svg);
+  const yd = DATA.years[STATE.year];
+  const m = STATE.metric;
+  const dates = yd.daily.dates;
+  const vals = yd.daily[m];
+  if (!dates.length) return;
+  const rect = svg.getBoundingClientRect();
+  const W = rect.width || 800, H = 340;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pad = { l: 56, r: 20, t: 14, b: 36 };
+  const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  const max = Math.max(...vals, 1) * 1.05;
+
+  // gridlines + y-axis labels
+  const yticks = niceTicks(0, max, 7);
+  yticks.forEach(t => {
+    const y = pad.t + innerH - (t / max) * innerH;
+    svgEl("line", { x1: pad.l, y1: y, x2: pad.l + innerW, y2: y, class: "grid-line" }, svg);
+    const lbl = svgEl("text", { x: pad.l - 8, y: y + 4, "text-anchor": "end", class: "tick-label" }, svg);
+    lbl.textContent = METRIC_META[m].fmt(t).replace("₹", "");
+  });
+
+  // dashed average reference line (Inforiver-style)
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const avgY = pad.t + innerH - (avg / max) * innerH;
+  svgEl("line", { x1: pad.l, y1: avgY, x2: pad.l + innerW, y2: avgY,
+    stroke: "var(--text-mute)", "stroke-width": 1, "stroke-dasharray": "5,4", opacity: 0.55 }, svg);
+  const avgLbl = svgEl("text", { x: pad.l + innerW - 4, y: avgY - 5, "text-anchor": "end",
+    class: "tick-label", "font-weight": 500, fill: "var(--text-mid)" }, svg);
+  avgLbl.textContent = "Avg: " + METRIC_META[m].fmt(avg);
+
+  const xs = dates.map((_, i) => pad.l + (i / Math.max(dates.length - 1, 1)) * innerW);
+  const ys = vals.map(v => pad.t + innerH - (v / max) * innerH);
+
+  // area
+  let dA = `M${xs[0]},${pad.t + innerH} `;
+  xs.forEach((x, i) => dA += `L${x},${ys[i]} `);
+  dA += `L${xs[xs.length-1]},${pad.t + innerH} Z`;
+  svgEl("path", { class: "area-fill", d: dA }, svg);
+  // line
+  let dL = `M${xs[0]},${ys[0]}`;
+  xs.forEach((x, i) => { if (i>0) dL += ` L${x},${ys[i]}`; });
+  svgEl("path", { class: "area-line", d: dL }, svg);
+
+  // x-axis: month labels
+  let prevMonth = "";
+  dates.forEach((d, i) => {
+    const mo = d.slice(0, 7);
+    if (mo !== prevMonth) {
+      prevMonth = mo;
+      const dt = new Date(d);
+      const lbl = svgEl("text", { x: xs[i], y: pad.t + innerH + 18, "text-anchor": "middle", class: "tick-label" }, svg);
+      lbl.textContent = dt.toLocaleString("en-US", { month: "short" }) + " " + STATE.year;
+    }
+  });
+
+  // hover crosshair + tooltip
+  const cx = svgEl("line", { x1: 0, y1: pad.t, x2: 0, y2: pad.t + innerH,
+    stroke: "var(--primary)", "stroke-width": 1, "stroke-dasharray": "3,3", opacity: 0 }, svg);
+  const cy = svgEl("circle", { r: 4, fill: "var(--primary)", stroke: "#fff", "stroke-width": 1.5, opacity: 0 }, svg);
+  const overlay = svgEl("rect", { x: pad.l, y: pad.t, width: innerW, height: innerH, fill: "transparent" }, svg);
+  overlay.style.cursor = "crosshair";
+  overlay.addEventListener("mousemove", (e) => {
+    const r = svg.getBoundingClientRect();
+    const scale = W / r.width;
+    const xPix = (e.clientX - r.left) * scale;
+    let best = 0, bestDx = Infinity;
+    for (let i = 0; i < xs.length; i++) {
+      const dx = Math.abs(xs[i] - xPix);
+      if (dx < bestDx) { bestDx = dx; best = i; }
+    }
+    cx.setAttribute("x1", xs[best]); cx.setAttribute("x2", xs[best]);
+    cy.setAttribute("cx", xs[best]); cy.setAttribute("cy", ys[best]);
+    cx.setAttribute("opacity", 0.65); cy.setAttribute("opacity", 1);
+    const dt = new Date(dates[best]);
+    tip(`<div class="tt-label">${dt.toLocaleDateString("en-US", { day:"numeric", month:"short", year:"numeric" })}</div>
+         <div class="tt-row"><span>${METRIC_META[m].name}</span><span>${METRIC_META[m].fmt(vals[best])}</span></div>`,
+        e.clientX, e.clientY);
+  });
+  overlay.addEventListener("mouseleave", () => {
+    cx.setAttribute("opacity", 0); cy.setAttribute("opacity", 0); hideTip();
+  });
+}
+
+function niceTicks(min, max, n=7) {
+  const range = max - min;
+  const step = niceNum(range / (n - 1), true);
+  const niceMin = Math.floor(min / step) * step;
+  const niceMax = Math.ceil(max / step) * step;
+  const out = [];
+  for (let v = niceMin; v <= niceMax + 1e-9; v += step) out.push(v);
+  return out;
+}
+function niceNum(x, round) {
+  const exp = Math.floor(Math.log10(x));
+  const frac = x / Math.pow(10, exp);
+  let nf;
+  if (round) {
+    if (frac < 1.5) nf = 1; else if (frac < 3) nf = 2; else if (frac < 7) nf = 5; else nf = 10;
+  } else {
+    if (frac <= 1) nf = 1; else if (frac <= 2) nf = 2; else if (frac <= 5) nf = 5; else nf = 10;
+  }
+  return nf * Math.pow(10, exp);
+}
+
+// ============================================================
+// RIGHT RAIL — segment (waterfall)
+// ============================================================
+function renderSegmentChart() {
+  const svg = document.getElementById("segment-chart");
+  clear(svg);
+  const yd = DATA.years[STATE.year];
+  const segs = yd.segment.slice().sort((a,b) => b.sales - a.sales);
+  if (!segs.length) return;
+  const rect = svg.getBoundingClientRect();
+  const W = rect.width || 360, H = 200;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pad = { l: 38, r: 16, t: 32, b: 36 };
+  const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  // Waterfall: each segment is a stacked step contributing to running total
+  const total = segs.reduce((a, s) => a + s.sales, 0);
+  // We'll display each segment + a final "Total" bar at the end
+  const cols = segs.map(s => ({ label: s.customer_segment, value: s.sales, type: "step" }));
+  cols.push({ label: "Total", value: total, type: "total" });
+  const max = total * 1.1;
+  const barCount = cols.length;
+  const bw = innerW / barCount * 0.6;
+  const gap = innerW / barCount * 0.4;
+
+  // gridlines
+  niceTicks(0, max, 4).forEach(t => {
+    const y = pad.t + innerH - (t / max) * innerH;
+    svgEl("line", { x1: pad.l, y1: y, x2: pad.l + innerW, y2: y, class: "grid-line" }, svg);
+    const lbl = svgEl("text", { x: pad.l - 6, y: y + 4, "text-anchor": "end", class: "tick-label" }, svg);
+    lbl.textContent = fmtINRk(t).replace("₹", "");
+  });
+
+  let running = 0;
+  cols.forEach((c, i) => {
+    const x = pad.l + i * (bw + gap) + gap / 2;
+    let yTop, h;
+    if (c.type === "total") {
+      h = (c.value / max) * innerH;
+      yTop = pad.t + innerH - h;
+    } else {
+      h = (c.value / max) * innerH;
+      yTop = pad.t + innerH - ((running + c.value) / max) * innerH;
+      running += c.value;
+    }
+    const rectEl = svgEl("rect", {
+      class: c.type === "total" ? "wf-bar total" : "wf-bar",
+      x, y: yTop, width: bw, height: h, rx: 1.5,
+    }, svg);
+    rectEl.addEventListener("mousemove", (e) => {
+      tip(`<div class="tt-label">${c.label}</div>
+           <div class="tt-row"><span>Sales</span><span>${fmtINRk(c.value)}</span></div>
+           ${c.type === "total" ? "" : `<div class="tt-row"><span>Share</span><span>${(c.value/total*100).toFixed(1)}%</span></div>`}`,
+          e.clientX, e.clientY);
+    });
+    rectEl.addEventListener("mouseleave", hideTip);
+    // value label above bar
+    const v = svgEl("text", { x: x + bw/2, y: yTop - 5, "text-anchor": "middle", class: "value-label" }, svg);
+    v.textContent = fmtINRk(c.value).replace("₹", "");
+    // x-label below
+    const lbl = svgEl("text", { x: x + bw/2, y: pad.t + innerH + 16, "text-anchor": "middle", class: "axis-label" }, svg);
+    lbl.textContent = c.label;
+  });
+  // connector dashed line to total
+  const totalY = pad.t + innerH - (total / max) * innerH;
+  svgEl("line", { x1: pad.l, y1: totalY, x2: pad.l + innerW, y2: totalY, class: "ref-line" }, svg);
+}
+
+// ============================================================
+// RIGHT RAIL — category (lollipop)
+// ============================================================
+function renderCategoryChart() {
+  const svg = document.getElementById("category-chart");
+  clear(svg);
+  const yd = DATA.years[STATE.year];
+  // Show all 7 categories with lollipop visualization
+  const cats = yd.category.slice().sort((a, b) => b.sales - a.sales);
+  if (!cats.length) return;
+  const rect = svg.getBoundingClientRect();
+  const W = rect.width || 360, H = 200;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pad = { l: 38, r: 16, t: 26, b: 60 };
+  const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  const max = Math.max(...cats.map(c => c.sales)) * 1.15;
+  const colW = innerW / cats.length;
+
+  niceTicks(0, max, 4).forEach(t => {
+    const y = pad.t + innerH - (t / max) * innerH;
+    svgEl("line", { x1: pad.l, y1: y, x2: pad.l + innerW, y2: y, class: "grid-line" }, svg);
+    const lbl = svgEl("text", { x: pad.l - 6, y: y + 4, "text-anchor": "end", class: "tick-label" }, svg);
+    lbl.textContent = fmtINRk(t).replace("₹", "");
+  });
+
+  cats.forEach((c, i) => {
+    const cx = pad.l + colW * i + colW / 2;
+    const y = pad.t + innerH - (c.sales / max) * innerH;
+    // stem
+    svgEl("line", { x1: cx, y1: pad.t + innerH, x2: cx, y2: y, class: "lolli-stem" }, svg);
+    // dot
+    const dot = svgEl("circle", { cx, cy: y, r: 6, class: "lolli-dot" }, svg);
+    dot.addEventListener("mousemove", (e) => {
+      tip(`<div class="tt-label">${c.category}</div>
+           <div class="tt-row"><span>Sales</span><span>${fmtINRk(c.sales)}</span></div>
+           <div class="tt-row"><span>Profit</span><span>${fmtINRk(c.profit)}</span></div>
+           <div class="tt-row"><span>Orders</span><span>${fmtInt(c.orders)}</span></div>`,
+          e.clientX, e.clientY);
+    });
+    dot.addEventListener("mouseleave", hideTip);
+    // value above
+    const v = svgEl("text", { x: cx, y: y - 12, "text-anchor": "middle", class: "value-label" }, svg);
+    v.textContent = fmtINRk(c.sales).replace("₹", "");
+    // category label rotated
+    const g = svgEl("g", { transform: `translate(${cx}, ${pad.t + innerH + 12}) rotate(-28)` }, svg);
+    const lbl = svgEl("text", { class: "axis-label", "text-anchor": "end", x: 0, y: 0 }, g);
+    lbl.textContent = c.category;
+  });
+}
+
+// ============================================================
+// RIGHT RAIL — region (diverging bars with delta)
+// ============================================================
+function renderRegionChart() {
+  const svg = document.getElementById("region-chart");
+  clear(svg);
+  const yd = DATA.years[STATE.year];
+  const py = DATA.py_deltas[STATE.year];
+  const regions = yd.region.slice().sort((a, b) => b.sales - a.sales);
+  if (!regions.length) return;
+  const rect = svg.getBoundingClientRect();
+  const W = rect.width || 360, H = 200;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pad = { l: 52, r: 38, t: 14, b: 14 };
+  const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  // Need to leave room for delta segment + its label on right
+  const maxSales = Math.max(...regions.map(r => r.sales));
+  const maxDelta = py ? Math.max(...regions.map(r => Math.abs(r.delta_abs || 0))) : 0;
+  // Split: main bar takes 70%, delta zone 22%, padding around 8% for labels
+  const mainW = innerW * 0.70;
+  const deltaW = innerW * 0.20;
+  const deltaGap = innerW * 0.04;
+  const barH = innerH / regions.length * 0.6;
+  const gap = innerH / regions.length * 0.4;
+
+  regions.forEach((r, i) => {
+    const y = pad.t + i * (barH + gap) + gap / 2;
+    const w = (r.sales / maxSales) * mainW;
+    // region label
+    const lbl = svgEl("text", { x: pad.l - 8, y: y + barH/2 + 4, "text-anchor": "end", class: "axis-label" }, svg);
+    lbl.textContent = r.region;
+    // main bar
+    const main = svgEl("rect", {
+      class: "div-bar-main", x: pad.l, y, width: w, height: barH, rx: 1.5,
+    }, svg);
+    main.addEventListener("mousemove", (e) => {
+      tip(`<div class="tt-label">${r.region}</div>
+           <div class="tt-row"><span>Sales</span><span>${fmtINRk(r.sales)}</span></div>
+           <div class="tt-row"><span>Orders</span><span>${fmtInt(r.orders)}</span></div>
+           ${py ? `<div class="tt-row"><span>PY Sales</span><span>${fmtINRk(r.py_sales || 0)}</span></div>` : ""}`,
+          e.clientX, e.clientY);
+    });
+    main.addEventListener("mouseleave", hideTip);
+    // value inside or after bar
+    const insideOK = w > 60;
+    const vt = svgEl("text", {
+      x: insideOK ? pad.l + w - 8 : pad.l + w + 5,
+      y: y + barH/2 + 4,
+      "text-anchor": insideOK ? "end" : "start",
+      class: "value-label",
+      fill: insideOK ? "#fff" : "var(--text)",
+    }, svg);
+    vt.textContent = fmtINRk(r.sales).replace("₹", "");
+
+    // delta segment
+    if (py && maxDelta > 0) {
+      const da = r.delta_abs || 0;
+      const dw = (Math.abs(da) / maxDelta) * deltaW;
+      const dx = pad.l + mainW + deltaGap;
+      const cls = da >= 0 ? "div-bar-pos" : "div-bar-neg";
+      const dBar = svgEl("rect", { class: cls, x: dx, y, width: dw, height: barH, rx: 1.5 }, svg);
+      dBar.addEventListener("mousemove", (e) => {
+        tip(`<div class="tt-label">${r.region} vs PY</div>
+             <div class="tt-row"><span>Delta</span><span>${da >= 0 ? "+" : ""}${fmtINRk(da)}</span></div>`,
+            e.clientX, e.clientY);
+      });
+      dBar.addEventListener("mouseleave", hideTip);
+      const dlbl = svgEl("text", { x: dx + dw + 4, y: y + barH/2 + 4, class: "value-label", fill: da >= 0 ? "var(--good)" : "var(--bad)" }, svg);
+      dlbl.textContent = (da >= 0 ? "+" : "") + fmtINRk(da).replace("₹", "");
+    }
+  });
+}
+
+// ============================================================
+// MASTER RENDER
+// ============================================================
+function renderAll() {
+  renderYearTabs();
+  renderKPIs();
+  renderTimeChart();
+  renderSegmentChart();
+  renderCategoryChart();
+  renderRegionChart();
+  // metric tabs active state
+  document.querySelectorAll("#metric-tabs .metric-tab").forEach(b => {
+    b.classList.toggle("active", b.dataset.metric === STATE.metric);
+  });
+}
+
+// ============================================================
+// EVENT WIRING
+// ============================================================
+document.getElementById("metric-tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-metric]"); if (!b) return;
+  STATE.metric = b.dataset.metric;
+  renderTimeChart();
+  document.querySelectorAll("#metric-tabs .metric-tab").forEach(x => {
+    x.classList.toggle("active", x.dataset.metric === STATE.metric);
+  });
+});
+document.getElementById("print-btn").addEventListener("click", () => window.print());
+
+// nav (decorative — single dashboard view)
+document.querySelectorAll(".nav-item").forEach(it => {
+  it.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(x => x.classList.remove("active"));
+    it.classList.add("active");
+  });
+});
+
+let _resizeTO;
+window.addEventListener("resize", () => {
+  clearTimeout(_resizeTO);
+  _resizeTO = setTimeout(renderAll, 120);
+});
+
+renderAll();
+</script>
+</body>
+</html>

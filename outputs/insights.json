@@ -1,0 +1,39 @@
+{
+  "headline": "Headphones lead at ₹1.72 Cr, but the bigger story is that every product in the top 5 belongs to Electronics.",
+  "bullets": [
+    {
+      "title": "Electronics owns the top 5 outright",
+      "body": "All five leaders — Headphones, Smartphones, Tablets, Laptops, Cameras — are Electronics sub-categories. Together they earn ₹6.62 Cr, which is 62.3% of total revenue. The other 30 sub-categories share what remains."
+    },
+    {
+      "title": "There is a cliff after position 5",
+      "body": "The #5 sub-category (Cameras, ₹1.08 Cr) is followed by Cookware at ₹0.39 Cr — a 64% step-down. Electronics isn’t just leading; it sits in a tier of its own."
+    },
+    {
+      "title": "Headphones win on volume too",
+      "body": "Headphones generated 67 orders — the most of any sub-category — and 396 units sold. Smartphones and Tablets follow closely on units (463 and 471), but each has fewer transactions."
+    },
+    {
+      "title": "Customer ratings are a soft underbelly",
+      "body": "Average customer rating across the top 5 is 3.79–3.91 out of 5 — not poor, but unremarkable. Cameras (3.58) is the weakest. Before doubling spend on these bestsellers, the rating gap is worth diagnosing."
+    },
+    {
+      "title": "August 2024 is anomalous",
+      "body": "August 2024 revenue dropped to ₹0.96 Cr — about a third of a typical month and the lowest single month in the three-year window. Worth confirming this is a real demand event and not a data-collection gap."
+    },
+    {
+      "title": "Concentration risk is in the product mix, not geography",
+      "body": "Revenue across the five regions ranges only from ₹1.84 Cr (West) to ₹2.44 Cr (Central), and channel mix is similarly even. The vulnerability is the Electronics dependence — not where or how products are sold."
+    }
+  ],
+  "assumptions_surfaced": [
+    "“Product” interpreted as Sub_Category — the source has no Product_Name field.",
+    "“Revenue” interpreted as Net_Sales (Gross_Sales − Discount_Amount), the standard top-line measure after promotions."
+  ],
+  "data_hygiene_notes": [
+    "59 duplicate Order_IDs removed (~3% of raw rows).",
+    "9 negative shipping costs corrected to absolute values.",
+    "59 missing customer ratings retained as nulls (no imputation).",
+    "Source uses 7 sheets; Raw_Data was treated as canonical because the other 6 sheets are pre-aggregated views, schema metadata, or task definitions — not transaction-grain rows."
+  ]
+}

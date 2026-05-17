@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.Python
+build/
+dist/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local env
+.env
+.env.local
+*.local
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Keep these — they ARE the deliverables:
+#   outputs/dashboard.html
+#   outputs/dataset.json
+#   outputs/results.json
+#   outputs/insights.json
+#   outputs/charts.json
+#   outputs/critic.json
+#   data/clean.parquet
+#   data/summaries.parquet
+#   reference/*.png
+#   trace.jsonl
+
+# Third-party reference (not ours to redistribute)
+reference/inforiver_reference.png

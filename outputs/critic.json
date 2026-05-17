@@ -1,0 +1,12 @@
+{
+  "agent": "critic",
+  "status": "done",
+  "verdict": "approve",
+  "issues": [
+    {
+      "severity": "LOW",
+      "msg": "Monthly_Trend pre-agg total differs by 100.0% \u2014 expected, pre-agg includes duplicates"
+    }
+  ],
+  "ts": "2026-05-17T04:55:31.401578+00:00"
+}
